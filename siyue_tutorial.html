@@ -1,0 +1,2407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>五子棋 · 四大名月（花月 / 浦月 / 雨月 / 云月）无禁手必胜交互教程</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --card: #162033;
+      --border: #334155;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #f59e0b;
+      --primary-fg: #0f172a;
+      --accent-pu: #a855f7;
+      --accent-yu: #38bdf8;
+      --accent-yun: #34d399;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #f43f5e;
+    }
+    html.light {
+      --bg: #f8fafc;
+      --surface: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #d97706;
+      --primary-fg: #ffffff;
+      --accent-pu: #7e22ce;
+      --accent-yu: #0284c7;
+      --accent-yun: #059669;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #e11d48;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg); color: var(--fg);
+      line-height: 1.5;
+    }
+    button { font-family: inherit; color: inherit; background: transparent; cursor: pointer; }
+    code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    canvas { touch-action: manipulation; display: block; max-width: 100%; }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 16px 20px 28px; }
+    .header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand-icon {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: var(--primary); color: var(--primary-fg);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px;
+    }
+    .brand h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+    .subtitle { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+
+    .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .seg-group {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--card); border: 1px solid var(--border);
+      padding: 4px; border-radius: 10px;
+    }
+    .seg-btn {
+      padding: 6px 12px; border-radius: 7px; border: 1px solid transparent;
+      font-size: 12px; font-weight: 600; color: var(--muted); transition: all .15s;
+    }
+    .seg-btn:hover { color: var(--fg); }
+    .seg-btn.active {
+      background: var(--primary); color: var(--primary-fg); border-color: var(--primary);
+    }
+    .btn {
+      padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface); transition: all .15s;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn-primary {
+      background: var(--primary); color: var(--primary-fg); border-color: var(--primary);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-sm { padding: 4px 9px; font-size: 11px; }
+
+    /* Moon Opening Selector Banner */
+    .moon-bar {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px; margin: 14px 0;
+    }
+    @media (max-width: 1040px) {
+      .moon-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .moon-bar { grid-template-columns: 1fr; }
+    }
+    .moon-card {
+      text-align: left; padding: 11px 14px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: var(--card);
+      transition: all .16s; position: relative;
+    }
+    .moon-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .moon-card.active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 11%, var(--card));
+      box-shadow: 0 4px 18px rgba(0,0,0,0.16);
+    }
+    .moon-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .moon-name { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .moon-coord {
+      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--fg);
+    }
+    .moon-desc { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* Main Grid */
+    .workspace {
+      display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 16px; align-items: start;
+    }
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 13px; padding: 14px;
+    }
+    .card + .card { margin-top: 12px; }
+
+    .board-topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 10px; font-size: 12px;
+    }
+    .status-wrap { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--primary); }
+    .toggles { display: flex; align-items: center; gap: 12px; color: var(--muted); }
+    .toggles label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; user-select: none; }
+    .toggles input { accent-color: var(--primary); }
+
+    .canvas-wrap { display: flex; justify-content: center; }
+    #board { border-radius: 9px; box-shadow: inset 0 2px 8px rgba(0,0,0,0.28); cursor: pointer; }
+
+    .legend-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--muted);
+    }
+    .legend-items { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .swatch { display: inline-block; width: 14px; height: 5px; border-radius: 3px; vertical-align: middle; margin-right: 4px; }
+    .swatch-dot {
+      display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+      border: 2px solid #10b981; vertical-align: middle; margin-right: 4px;
+    }
+
+    .ctrl-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; margin-top: 10px;
+    }
+    .ctrl-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .w4-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; }
+
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700;
+    }
+    .badge-win {
+      background: color-mix(in srgb, var(--success) 18%, transparent);
+      color: var(--success); border: 1px solid color-mix(in srgb, var(--success) 40%, transparent);
+    }
+    .badge-warn {
+      background: color-mix(in srgb, var(--warning) 18%, transparent);
+      color: var(--warning); border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent);
+    }
+    .badge-err {
+      background: color-mix(in srgb, var(--error) 18%, transparent);
+      color: var(--error); border: 1px solid color-mix(in srgb, var(--error) 40%, transparent);
+    }
+    .badge-neutral {
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+    }
+
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .sec-head h2 { margin: 0; font-size: 14px; font-weight: 800; }
+
+    .lesson-list { display: flex; flex-direction: column; gap: 6px; max-height: 295px; overflow-y: auto; padding-right: 2px; }
+    .lesson-item {
+      width: 100%; text-align: left; padding: 9px 11px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface); transition: all .15s;
+    }
+    .lesson-item:hover { border-color: var(--primary); }
+    .lesson-item.active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 12%, var(--card));
+    }
+    .lesson-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .lesson-title { font-size: 12.5px; font-weight: 700; }
+    .lesson-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .comment-body { margin: 0; font-size: 13px; line-height: 1.7; color: var(--fg); }
+    .alt-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .alt-title { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .alt-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .chips-wrap { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .chips-label { font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip {
+      padding: 2px 7px; font-size: 11px; border-radius: 5px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--fg);
+    }
+    .chip.future { background: transparent; color: var(--muted); opacity: .65; }
+    .chip.future:hover { opacity: 1; }
+    .chip.current {
+      background: var(--primary); color: var(--primary-fg);
+      border-color: var(--primary); font-weight: 800;
+    }
+
+    .cheat-box {
+      padding: 9px 11px; border-radius: 9px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 12px; line-height: 1.65;
+    }
+    .cheat-box + .cheat-box { margin-top: 8px; }
+    .cheat-box strong { color: var(--fg); }
+    .ascii-box {
+      margin: 6px 0 0; padding: 8px 10px; border-radius: 7px;
+      background: var(--card); border: 1px dashed var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px; line-height: 1.45; white-space: pre; overflow-x: auto;
+      color: var(--fg);
+    }
+    .kbd {
+      display: inline-block; padding: 1px 5px; font-size: 11px;
+      border-radius: 4px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted);
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <div class="brand">
+          <span class="brand-icon">月</span>
+          <h1>五子棋 · 四大名月（花月 / 浦月 / 雨月 / 云月）必胜教程</h1>
+          <span class="badge badge-win">19套主谱 + 20套变着 · 算法全验证</span>
+        </div>
+        <p class="subtitle">
+          一站精通五子棋四大黑棋必胜开局：花月 → 浦月 → 雨月 → 云月（黑棋完全无禁手：允许双活三、双四、长连）｜支持离线全屏浏览与自动保存闯关进度
+        </p>
+      </div>
+      <div class="top-actions">
+        <button id="btn-theme" class="btn" title="切换浅色/深色主题">☀️ 浅色</button>
+        <div class="seg-group">
+          <button id="tab-study" class="seg-btn active">📖 定式精讲</button>
+          <button id="tab-quiz" class="seg-btn">🎯 实战闯关</button>
+          <button id="tab-free" class="seg-btn">⚔️ 人机对战</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3 Moons Selector -->
+    <div class="moon-bar" id="moon-bar"></div>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="workspace">
+
+      <!-- Left: Interactive Board -->
+      <div class="card">
+        <div class="board-topbar">
+          <div class="status-wrap">
+            <span class="dot"></span>
+            <span id="board-status">浦月开局</span>
+          </div>
+          <div class="toggles">
+            <label><input id="chk-numbers" type="checkbox" checked />手数</label>
+            <label><input id="chk-threats" type="checkbox" checked />攻击线高亮</label>
+            <label><input id="chk-live2" type="checkbox" checked />活二连络</label>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="board"></canvas>
+        </div>
+
+        <div class="legend-bar">
+          <div class="legend-items">
+            <span><span class="swatch" style="background:#06b6d4"></span>活二</span>
+            <span><span class="swatch" style="background:#f59e0b"></span>活三</span>
+            <span><span class="swatch" style="background:#f43f5e"></span>冲四/活四</span>
+            <span><span class="swatch-dot"></span>推荐/提示点</span>
+          </div>
+          <div id="threat-badge" class="mono">就绪</div>
+        </div>
+
+        <!-- Study Controls -->
+        <div id="study-controls" class="ctrl-bar">
+          <div class="ctrl-btns">
+            <button id="btn-first" class="btn btn-sm" title="回到第3手定型">|◀</button>
+            <button id="btn-prev" class="btn">◀ 上一步</button>
+            <button id="btn-play" class="btn btn-primary">▶ 自动演示</button>
+            <button id="btn-next" class="btn">下一步 ▶</button>
+            <button id="btn-last" class="btn btn-sm" title="跳到绝杀终局">▶|</button>
+          </div>
+          <div style="font-size:12px;color:var(--muted)">
+            进度 <strong id="step-counter" class="mono" style="color:var(--fg)">3 / 11</strong>
+            <span style="margin-left:8px">快捷键 <span class="kbd">←</span> <span class="kbd">→</span></span>
+          </div>
+        </div>
+
+        <!-- Quiz Controls -->
+        <div id="quiz-controls" class="ctrl-bar hidden">
+          <div class="ctrl-btns">
+            <button id="btn-quiz-hint" class="btn">💡 提示黑棋正解</button>
+            <button id="btn-quiz-retry" class="btn">↺ 重练本关</button>
+            <button id="btn-quiz-next" class="btn btn-primary hidden">下一关 →</button>
+          </div>
+          <span id="quiz-progress" class="mono" style="font-size:12px;color:var(--muted)">已通关 0 / 19</span>
+        </div>
+
+        <!-- Free / AI Battle Controls -->
+        <div id="free-controls" class="hidden">
+          <div class="ctrl-bar">
+            <div class="ctrl-btns">
+              <button id="btn-free-reset" class="btn btn-primary">↺ 再来一局</button>
+              <button id="btn-free-random" class="btn" style="border-color:var(--primary)">🎲 随机抽考四月</button>
+              <button id="btn-free-hint" class="btn">💡 军师提示</button>
+              <button id="btn-free-undo" class="btn">↩ 悔棋</button>
+              <button id="btn-free-empty" class="btn btn-sm" title="清空棋盘自由摆子">清盘</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div class="seg-group" id="ai-diff-group" style="padding:2px;">
+                <button data-diff="easy" class="diff-btn seg-btn" style="padding:3px 8px;font-size:11px;">新手</button>
+                <button data-diff="normal" class="diff-btn seg-btn active" style="padding:3px 8px;font-size:11px;">进阶</button>
+                <button data-diff="hard" class="diff-btn seg-btn" style="padding:3px 8px;font-size:11px;">大师</button>
+              </div>
+              <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer;">
+                <input id="chk-ai" type="checkbox" checked style="accent-color:var(--primary)" />
+                AI执白
+              </label>
+            </div>
+          </div>
+          <div class="w4-bar" id="w4-bar"></div>
+        </div>
+      </div>
+
+      <!-- Right: Lessons, Battle Stats, Commentary & Memory Card -->
+      <div>
+        <section id="battle-stats-card" class="card hidden">
+          <div class="sec-head">
+            <h2>⚔️ 四大名月 · 人机战绩面板</h2>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span id="streak-badge" class="badge badge-win mono">当前连胜 0</span>
+              <button id="btn-reset-stats" class="btn btn-sm" style="font-size:11px;">清零</button>
+            </div>
+          </div>
+          <div id="battle-stats-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;"></div>
+        </section>
+
+        <section id="lesson-picker-card" class="card">
+          <div class="sec-head">
+            <h2 id="picker-title">必胜定式库</h2>
+            <span style="font-size:11.5px;color:var(--muted)">点击切换定式</span>
+          </div>
+          <div id="lesson-list" class="lesson-list"></div>
+        </section>
+
+        <section class="card">
+          <div class="sec-head">
+            <h2 id="comment-title">步骤精讲</h2>
+            <span id="move-tag" class="badge badge-neutral mono">第 3 手</span>
+          </div>
+          <p id="comment-body" class="comment-body"></p>
+
+          <div id="alt-branch-box" class="alt-box hidden">
+            <div class="alt-title">🔀 白棋换防也必死？点击切换验证变着：</div>
+            <div id="alt-branch-btns" class="alt-btns"></div>
+          </div>
+
+          <div id="move-chips-wrap" class="chips-wrap">
+            <div class="chips-label">完整着法（点击任意手数直接跳转）：</div>
+            <div id="move-chips" class="chips"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="sec-head">
+            <h2 id="cheat-title">⚡ 30秒图形速记口诀</h2>
+          </div>
+          <div id="cheat-content"></div>
+        </section>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+(() => {
+  const N = 15;
+  const COLS = "ABCDEFGHIJKLMNO";
+  const DIRS = [[0,1],[1,0],[1,1],[1,-1]];
+
+  function fromCoord(s) {
+    return [parseInt(s.slice(1), 10) - 1, COLS.indexOf(s[0].toUpperCase())];
+  }
+  function toCoord(r, c) {
+    return COLS[c] + (r + 1);
+  }
+
+  // =========================================================================
+  // ALL 3 MOONS (浦月 · 雨月 · 云月) — 12 LESSONS + 22 VERIFIED ALT BRANCHES
+  // =========================================================================
+  const MOONS = [
+    {
+      id: "huayue",
+      icon: "🌸",
+      name: "花月",
+      code: "直止第四局 · D4",
+      opening: ["H8", "H9", "I9"],
+      tagline: "公认最强先手开局！记死「空心菱形 ◇」「铁三角」与「白占心斜飞压 J7」",
+      w4Presets: [
+        { move: "G7", label: "4.G7(挡左下)" },
+        { move: "J10", label: "4.J10(挡右上)" },
+        { move: "I8", label: "4.I8(最强防)" },
+        { move: "G8", label: "4.G8(斜夹)" },
+        { move: "H7", label: "4.H7(弱防)" }
+      ],
+      cheatHtml: `
+        <div class="cheat-box">
+          <strong>① 白 4 没占腹心 I8 → 无脑摆「空心菱形 ◇」（通吃 G7 / J10 / G8）</strong>
+          <div class="ascii-box">  白2(H9) 黑3(I9)
+  黑1(H8) (白8)  黑7(J8)
+          黑5(I7)</div>
+          <div style="margin-top:6px;color:var(--muted)">
+            摆成空心菱形后，白 8 <strong>被迫钻心堵 I8</strong> → 连冲两记斜活三 <strong>K7 → J6</strong> → 落夹角 <strong>J7 双活三绝杀</strong>！（若白 4 软防如 H7，黑 5 也可直接抢 I8 铁三角三活二速杀）
+          </div>
+        </div>
+        <div class="cheat-box">
+          <strong>② 白 4 强占腹心 I8（最强防）→ 口诀『白占心，斜飞压 J7』</strong>
+          <div class="ascii-box">  白2(H9) 黑3(I9)
+  黑1(H8) 白4(I8)
+                 黑5(J7 飞压顶死!)</div>
+          <div style="margin-top:6px;color:var(--muted)">
+            黑 5 飞压 <strong>J7</strong> 顶死白棋斜二！随后『白挡哪边，就贴另一边』：白 6 挡上 J10 → 黑 7 贴左 <strong>I7</strong>；白 6 挡下 G7 → 黑 7 贴上 <strong>J8</strong>！
+          </div>
+        </div>
+        <div class="cheat-box">
+          <strong>③ 铁三角万能收尾口诀</strong>
+          <div style="margin-top:4px;color:var(--muted)">
+            占腹心 I8 摆出铁三角后，立起竖活三 I7 逼白堵一头 → <strong>反方向跳冲四</strong>（I5 或 I11）白嫖外围子 → 两步活三收网双活三！
+          </div>
+        </div>
+      `,
+      lessons: [
+    {
+      id: "diamond_g7",
+      tag: "最推荐入门 · 13手必杀",
+      badge: "白4=G7",
+      title: "定式一：经典「菱形八卦阵」双活三绝杀",
+      summary: "面对最常见的白4挡下方 G7，黑5下 I7、黑7下 J8 摆出无敌菱形阵。哪怕白8堵中心 I8，黑棋两记斜活三接 J7 双活三直接终局！",
+      variants: [
+        {
+          label: "主线（白10=H10, 白12=G9）",
+          moves: ["H8","H9","I9","G7","I7","J10","J8","I8","K7","H10","J6","G9","J7"],
+          notes: [
+            "黑1落天元 H8，占据全盘制高点，向八方辐射。",
+            "白2紧贴正上方 H9 防守（直止开局）。",
+            "黑3落 I9，正式确立「花月」开局！黑棋已拥有强力斜活二 H8-I9，同时紧贴白2牵制其横向发展。",
+            "白4挡在 G7，阻断黑棋斜活二向左下延伸（实战中最常见的防守）。",
+            "黑5神手 I7（大桂马）！一举构成 H8-I7 斜活二与 I7-.-I9 跳活二，同时为第7手构筑「菱形阵」埋下伏笔。",
+            "白6挡住 J10，彻底封死 H8-I9 斜线，自以为高枕无忧。",
+            "黑7落 J8 ——「菱形四子阵」(H8, I9, I7, J8) 成型！下一步 I8 直接形成横纵双活三，白棋必须立刻防守中心！",
+            "白8被迫抢占中心 I8，破坏黑棋一步 I8 双活三。但这正中下怀——黑棋外围斜线已全面激活！",
+            "黑9冲斜活三 K7（I9-J8-K7）！开始连续先手追杀，白10无论挡 H10 还是 L6 都无法逃脱。",
+            "白10挡在 H10，阻断黑棋斜活三上端。",
+            "黑11再冲斜活三 J6（H8-I7-J6）！注意 K7 与 J6 正好在 J7 的横纵交汇线上，双活三之网已经张开。",
+            "白12挡在 G9，被迫应付黑棋第二道活三。",
+            "黑13落子 J7 —— 双活三绝杀！纵向 J6-J7-J8 活三 + 横向 I7-J7-K7 活三，白棋无任何反冲四，绝对必胜！"
+          ]
+        },
+        {
+          label: "变着：白10改挡 L6, 白12挡 K5",
+          moves: ["H8","H9","I9","G7","I7","J10","J8","I8","K7","L6","J6","K5","J7"],
+          notes: [
+            "黑1天元 H8。","白2直止 H9。","黑3花月 I9。","白4挡左下 G7。","黑5大桂马 I7。","白6挡右上 J10。",
+            "黑7落 J8 摆出菱形阵，威胁 I8 一步双活三！","白8被迫堵心 I8。","黑9冲斜活三 K7。",
+            "如果白10改挡另一头 L6 呢？完全没用！",
+            "黑11依然走出斜活三 J6（H8-I7-J6）！",
+            "白12就算挡在 K5 堵住下方……",
+            "黑13依然稳落 J7 —— 纵向 J6-J7-J8 + 横向 I7-J7-K7 双活三，照样无解绝杀！"
+          ]
+        }
+      ]
+    },
+    {
+      id: "triangle_i10",
+      tag: "经典铁三角 · 15手必杀",
+      badge: "白8堵上 I10",
+      title: "定式二A：「铁三角」反方向跳冲四（白8堵上）",
+      summary: "白4挡 G7 后黑5也可以直接占 I8 摆出「铁三角」！黑7冲竖活三 I7 后，若白8堵上方 I10，黑9立刻反方向跳冲四 I5 借子力，15手双活三必胜。",
+      variants: [
+        {
+          label: "主线（白12=G9, 白14=H4）",
+          moves: ["H8","H9","I9","G7","I8","J10","I7","I10","I5","I6","J6","G9","K7","H4","J8"],
+          notes: [
+            "黑1天元 H8。","白2直止 H9。","黑3花月 I9。","白4挡左下 G7。",
+            "黑5抢占腹心 I8！H8-I8-I9 形成紧密「铁三角」，同时坐拥横向 H8-I8 与纵向 I8-I9 双连活二。",
+            "白6挡右上 J10（同样适用于白4=J10、白6=G7 的还原局面）。",
+            "黑7果断落 I7，走出纵向连活三 I7-I8-I9！白8只能在 I10 或 I6 二选一防守。",
+            "白8选择堵在上方 I10。此时注意黑棋的核心技巧：「白堵哪头，就往另一头跳冲四」！",
+            "黑9神手 I5 跳冲四（I5-.-I7-I8-I9）！逼迫白棋必须补 I6，同时黑棋白赚一颗强力外围子 I5！",
+            "白10绝对先手被迫挡在 I6。",
+            "黑11立刻借力走 J6，形成斜活三 H8-I7-J6！而且 J6 与刚埋下的 I5 连成强力斜活二！",
+            "白12挡在 G9（若白挡 K5 结局完全相同）。",
+            "黑13顺势沿 I5-J6 延伸出 K7 斜活三（I5-J6-K7）！这就是跳冲四 I5 借来的子力！",
+            "白14挡在 H4（或 L8）。",
+            "黑15落子 J8 —— 双活三绝杀！横向 H8-I8-J8 活三 + 斜向 I9-J8-K7 活三，无禁手绝对必胜！"
+          ]
+        },
+        {
+          label: "变着：白12挡 K5, 白14挡 L8",
+          moves: ["H8","H9","I9","G7","I8","J10","I7","I10","I5","I6","J6","K5","K7","L8","J8"],
+          notes: [
+            "黑1 H8。","白2 H9。","黑3 I9。","白4 G7。","黑5 I8 铁三角。","白6 J10。","黑7 I7 竖活三。","白8堵上 I10。",
+            "黑9反方向跳冲四 I5！","白10被迫挡 I6。","黑11斜活三 J6。",
+            "若白12改挡下端 K5……",
+            "黑13照样冲斜活三 K7（I5-J6-K7）！",
+            "白14挡上端 L8 也无济于事。",
+            "黑15落 J8 —— 横向 H8-I8-J8 + 斜向 I9-J8-K7 双活三，一击必杀！"
+          ]
+        }
+      ]
+    },
+    {
+      id: "triangle_i6",
+      tag: "对称必修 · 15手必杀",
+      badge: "白8堵下 I6",
+      title: "定式二B：「铁三角」反方向跳冲四（白8堵下）",
+      summary: "承接定式二，如果白8改堵下方 I6，黑棋同样用「反方向跳冲四」口诀：黑9往上跳冲四 I11！无论白12怎么挡，黑棋 15 手双活三必胜。",
+      variants: [
+        {
+          label: "主线（白12=F10）",
+          moves: ["H8","H9","I9","G7","I8","J10","I7","I6","I11","I10","G9","F10","H10","F8","J8"],
+          notes: [
+            "黑1 H8。","白2 H9。","黑3 I9。","白4 G7。","黑5 I8 铁三角。","白6 J10。","黑7 I7 竖活三先手！",
+            "白8改堵在下方 I6。口诀不变：白堵下方，黑就往上方跳冲四！",
+            "黑9落 I11 跳冲四（I7-I8-I9-.-I11），强逼白10堵 I10，自己白赚上方桥头堡 I11！",
+            "白10绝对先手被迫挡 I10。",
+            "黑11落 G9 冲斜活三（G9-H8-I7），同时与 I11 隔空呼应！",
+            "白12挡在 F10 阻断斜活三上端。",
+            "黑13落 H10，借刚跳出的 I11 走出新斜活三 G9-H10-I11！同时把 H10-I9 连成杀机！",
+            "白14挡 F8（或 J12），已经首尾不能相顾。",
+            "黑15落子 J8 —— 双活三绝杀！横向 H8-I8-J8 活三 + 斜向 H10-I9-J8 活三，白棋彻底崩盘！"
+          ]
+        },
+        {
+          label: "变着：白12改挡 J6（跳双活三妙杀）",
+          moves: ["H8","H9","I9","G7","I8","J10","I7","I6","I11","I10","G9","J6","F10","E11","F8"],
+          notes: [
+            "黑1 H8。","白2 H9。","黑3 I9。","白4 G7。","黑5 I8 铁三角。","白6 J10。","黑7 I7 竖活三。","白8堵下 I6。",
+            "黑9往上跳冲四 I11！","白10被迫挡 I10。","黑11斜活三 G9。",
+            "如果白12选择挡右下 J6，想把左上留给黑棋呢？",
+            "黑13直接 F10 冲四（F10-G9-H8-I7）！顺手先手压迫，绝不给白棋喘息！",
+            "白14被迫挡在 E11。",
+            "黑15妙手 F8 —— 惊艳「双跳活三」绝杀！横向 F8-.-H8-I8 跳活三 + 斜向 F8-G9-.-I11 跳活三，无解必胜！"
+          ]
+        }
+      ]
+    },
+    {
+      id: "strong_i8_j10",
+      tag: "破解职业最强防 · 13手",
+      badge: "白4=I8 最强防",
+      title: "定式三A：破最强防白4=I8（黑5飞压 J7 · 白6挡上）",
+      summary: "白4走 I8 是花月公认最强防守（既占腹心又造 H9-I8 反击斜活二）。黑5必下「飞压镇头 J7」堵死白棋右下，再走 I7 做双活二，13手双活三破阵！",
+      variants: [
+        {
+          label: "主线（白10=H7, 白12=H10）",
+          moves: ["H8","H9","I9","I8","J7","J10","I7","G7","K7","H7","J8","H10","J6"],
+          notes: [
+            "黑1天元 H8。","白2直止 H9。","黑3花月 I9。",
+            "白4落 I8 —— 职业级最强防守！不仅抢走了黑棋的铁三角要点 I8，还与白2形成 H9-I8 斜活二企图反击。",
+            "黑5必胜核心手 J7（飞压镇头）！一石三鸟：①正好堵死白棋 H9-I8 向右下的出路；②保留己方 H8-I9 斜活二；③在右下方埋下强大支点。",
+            "白6挡在右上 J10，先防黑棋斜活二。",
+            "黑7贴身落 I7！瞬间形成双活二：横活二 I7-J7 + 斜活二 H8-I7，白棋防不胜防。",
+            "白8挡 G7，封锁 H8-I9 斜线左下端。",
+            "黑9立刻发动总攻：K7 横活三（I7-J7-K7）！白10无论挡 H7、L7 还是 M7，黑棋右翼斜线都会彻底爆发。",
+            "白10挡在 H7 阻断横活三。",
+            "黑11落 J8，走出斜活三 I9-J8-K7！同时 J7-J8 竖活二已经蓄势待发。",
+            "白12挡在 H10（或 L6）。",
+            "黑13落子 J6 —— 双活三绝杀！纵向 J6-J7-J8 活三 + 斜向 H8-I7-J6 活三，强行击穿白4=I8 最强防线！"
+          ]
+        },
+        {
+          label: "变着：白10改挡 L7, 白12挡 L6",
+          moves: ["H8","H9","I9","I8","J7","J10","I7","G7","K7","L7","J8","L6","J6"],
+          notes: [
+            "黑1 H8。","白2 H9。","黑3 I9。","白4最强防 I8。","黑5飞压 J7 断白斜二！","白6挡上 J10。","黑7贴身双活二 I7。","白8挡下 G7。",
+            "黑9冲横活三 K7。",
+            "白10如果改挡右侧 L7……",
+            "黑11依然落 J8 冲斜活三 I9-J8-K7！",
+            "白12挡下端 L6。",
+            "黑13落 J6 —— 纵向 J6-J7-J8 + 斜向 H8-I7-J6 双活三，依然13手绝杀！"
+          ]
+        }
+      ]
+    },
+    {
+      id: "strong_i8_g7",
+      tag: "破解最强防变着 · 15手",
+      badge: "白4=I8 · 白6=G7",
+      title: "定式三B：破最强防白4=I8（黑5飞压 J7 · 白6挡下）",
+      summary: "黑5飞压 J7 后，若白6先挡下方 G7，黑7改从右侧展开落 J8，再走 K8 构筑右翼集群，随后 K7→K5 连环活三，黑15回马枪 I7 双活三绝杀！",
+      variants: [
+        {
+          label: "主线（白12=H10, 白14=K6）",
+          moves: ["H8","H9","I9","I8","J7","G7","J8","J9","K8","G8","K7","H10","K5","K6","I7"],
+          notes: [
+            "黑1 H8。","白2 H9。","黑3 I9。","白4最强防 I8。","黑5飞压 J7 堵死白棋斜二！",
+            "白6选择先挡斜活二下端 G7。",
+            "黑7灵活转向落 J8！立刻做出双活二：斜活二 I9-J8 + 竖活二 J7-J8，在右翼展开攻势。",
+            "白8挡在 J9，阻止黑棋竖向连三。",
+            "黑9落 K8，强化右翼阵型（J8-K8 横活二 + J7-K8 斜活二），三路子力交织成网。",
+            "白10落 G8 企图在左侧寻找反击机会，但为时已晚！",
+            "黑11吹响绝杀号角：K7 斜活三（I9-J8-K7），同时与 K8 形成竖活二！",
+            "白12被迫挡在 H10（挡 L6 同样必败）。",
+            "黑13妙手 K5 跳活三（K5-.-K7-K8）！注意 K5 不仅逼白14防守，还和 H8 在大斜线上遥相呼应！",
+            "白14挡在 K6（无论挡 K6、K4 还是 K9 都无解）。",
+            "黑15回马枪落子 I7 —— 华丽双活三绝杀！横向 I7-J7-K7 连活三 + 斜向 H8-I7-.-K5 跳活三，绝对必胜！"
+          ]
+        },
+        {
+          label: "变着：白12挡 L6, 白14挡 K4",
+          moves: ["H8","H9","I9","I8","J7","G7","J8","J9","K8","G8","K7","L6","K5","K4","I7"],
+          notes: [
+            "黑1 H8。","白2 H9。","黑3 I9。","白4 I8。","黑5 J7。","白6 G7。","黑7 J8 双活二。","白8 J9。","黑9 K8 右翼扩张。","白10 G8。",
+            "黑11斜活三 K7。",
+            "若白12改挡 L6……",
+            "黑13照样落 K5 跳活三（K5-.-K7-K8）！",
+            "白14改挡下方 K4。",
+            "黑15依然回马枪 I7 —— 横活三 I7-J7-K7 + 跳斜活三 H8-I7-.-K5，完美双活三绝杀！"
+          ]
+        }
+      ]
+    },
+    {
+      id: "clamp_g8",
+      tag: "反制斜夹 · 13手必杀",
+      badge: "白4=G8",
+      title: "定式四：破斜夹反击白4=G8（黑5 I7 菱形反杀）",
+      summary: "不少对手喜欢白4走 G8 形成 H9-G8 斜活二反夹。黑棋无需理会，直接按「菱形阵」走黑5=I7、黑7=J8！白8被迫堵 I8 后，13手轻松双活三拿下。",
+      variants: [
+        {
+          label: "白6挡 G7（K7→J7→J6 绝杀）",
+          moves: ["H8","H9","I9","G8","I7","G7","J8","I8","K7","H10","J7","H7","J6"],
+          notes: [
+            "黑1 H8。","白2 H9。","黑3 I9。",
+            "白4走 G8，企图借助 H9-G8 斜活二向左侧反攻。",
+            "黑5毫不犹豫走 I7！直指右下方空旷地带，启动「菱形阵」计划。",
+            "白6挡 G7，顺便限制黑棋左下。",
+            "黑7落 J8，无敌菱形阵 (H8, I9, I7, J8) 再次成型！威胁一步 I8 双活三！",
+            "白8无奈只能回头堵中心 I8，自己的左翼反击完全来不及展开。",
+            "黑9冲斜活三 K7（I9-J8-K7），全面接管节奏！",
+            "白10挡在 H10（挡 L6 结局一致）。",
+            "黑11落 J7 冲横活三（I7-J7-K7）！注意这里比定式一更巧妙：顺手立起 J7-J8 竖活二！",
+            "白12挡在 H7（或 L7 / M7）。",
+            "黑13落子 J6 —— 双活三绝杀！纵向 J6-J7-J8 + 斜向 H8-I7-J6，13手干净利落！"
+          ]
+        },
+        {
+          label: "白6改挡 J10（还原菱形 K7→J6→J7）",
+          moves: ["H8","H9","I9","G8","I7","J10","J8","I8","K7","H10","J6","G9","J7"],
+          notes: [
+            "黑1 H8。","白2 H9。","黑3 I9。","白4斜夹 G8。","黑5落 I7。",
+            "如果白6改挡上方 J10……",
+            "黑7依然落 J8 摆出菱形阵，威胁 I8 双活三！",
+            "白8被迫堵心 I8。",
+            "黑9斜活三 K7！","白10挡 H10。","黑11斜活三 J6！","白12挡 G9。",
+            "黑13落子 J7 —— 完全还原定式一的经典双活三绝杀！"
+          ]
+        }
+      ]
+    },
+    {
+      id: "weak_h7",
+      tag: "新手常见错防 · 13手速杀",
+      badge: "白4=H7 弱防",
+      title: "定式五：惩罚软防白4=H7（黑5 I8 三活二速杀）",
+      summary: "如果对手白4既没占 I8 也没挡 H8-I9（如走 H7、G9、I10 等软防），黑5立刻抢占 I8 摆出「三向活二铁三角」，13手暴力速杀！",
+      variants: [
+        {
+          label: "主线（白10堵下 I6 → G8→G9 绝杀）",
+          moves: ["H8","H9","I9","H7","I8","J10","G7","F6","I7","I6","G8","F8","G9"],
+          notes: [
+            "黑1 H8。","白2 H9。","黑3 I9。",
+            "白4软防 H7 —— 既没抢占核心 I8，也没封锁黑棋斜活二 H8-I9，这是业余对局最常见的败着！",
+            "黑5毫不客气直抢 I8！一举构成「三向活二铁三角」（斜 H8-I9 + 横 H8-I8 + 竖 I8-I9），白棋瞬间危机四伏！",
+            "白6急忙补挡右上 J10。",
+            "黑7落 G7 形成斜眠三（G7-H8-I9），先手压迫白棋左侧防线，同时在 G 线埋下伏兵！",
+            "白8被迫挡在 F6 防黑棋冲四。",
+            "黑9落 I7，竖活三 I7-I8-I9 发动总攻！",
+            "白10挡在下方 I6（若白10改挡上方 I10，请点下方变着看跳冲四速杀）。",
+            "黑11落 G8 冲横活三（G8-H8-I8）！同时连起 G7-G8 竖活二！",
+            "白12挡在 F8（挡 J8 同样无解）。",
+            "黑13落子 G9 —— 双活三绝杀！纵向 G7-G8-G9 活三 + 斜向 G9-H8-I7 活三，13手碾压获胜！"
+          ]
+        },
+        {
+          label: "变着：白10改堵上 I10（跳冲四 F8 绝杀）",
+          moves: ["H8","H9","I9","H7","I8","J10","G7","F6","I7","I10","I5","I6","F8"],
+          notes: [
+            "黑1 H8。","白2 H9。","黑3 I9。","白4弱防 H7。","黑5抢 I8 三活二！","白6挡 J10。","黑7 G7 压迫。","白8挡 F6。","黑9竖活三 I7。",
+            "若白10选择堵在上方 I10……",
+            "黑11立刻使出「反方向跳冲四」I5（I5-.-I7-I8-I9）！强逼白12补 I6！",
+            "白12被迫挡 I6。",
+            "黑13一剑封喉落 F8 —— 惊艳双活三！横向 F8-.-H8-I8 跳活三 + 斜向 F8-G7-.-I5 跳活三（注意：F8-G7 与 I5 隔空成跳活三！），13手速杀！"
+          ]
+        }
+      ]
+    }
+  ]
+    },
+    {
+      id: "puyue",
+      icon: "🌙",
+      name: "浦月",
+      code: "斜止第七局 · I7",
+      opening: ["H8", "I9", "I7"],
+      tagline: "与花月并称「花浦双雄」！记死「Z字双剑阵」，最快 11 手双活三秒杀",
+      w4Presets: [
+        { move: "G9", label: "4.G9(挡左上)" },
+        { move: "J6", label: "4.J6(挡右下)" },
+        { move: "I8", label: "4.I8(堵右腹)" },
+        { move: "H7", label: "4.H7(强防下腹)" }
+      ],
+      cheatHtml: `
+        <div class="cheat-box">
+          <strong>① 浦月核心图形：先摆「Z 字双剑阵」（5.H7 + 7.G8）</strong>
+          <div class="ascii-box">        白2(I9)
+  黑7(G8) 黑1(H8)
+        黑5(H7) 黑3(I7)</div>
+          <div style="margin-top:6px;color:var(--muted)">
+            只要白 4 <strong>没抢占 H7</strong>（不管白 4 挡 G9、J6 还是 I8），黑 5 都抢 <strong>H7</strong>，黑 7 补 <strong>G8</strong>，立刻摆出 4 子「Z 字双剑」——<strong>11手双活三速杀！</strong>
+          </div>
+        </div>
+        <div class="cheat-box">
+          <strong>② Z 字双剑终结口诀：『堵哪边，跳反边！』</strong>
+          <div style="margin-top:4px;color:var(--muted)">
+            • 白 8 堵左下方（G7/F7）→ 黑 9 向右上方跳横活三 <strong>J8</strong> → 黑 11 落 <strong>H6 双活三</strong>！<br/>
+            • 白 8 堵右上方（I8/F8）→ 黑 9 向左下方跳横活三 <strong>F7</strong> → 黑 11 落 <strong>H9 双活三</strong>！<br/>
+            • 白 8 堵正下方（H6）→ 黑 9 <strong>F7</strong> → 黑 11 <strong>F8</strong> → 黑 13 <strong>F9 双活三</strong>！
+          </div>
+        </div>
+        <div class="cheat-box">
+          <strong>③ 白 4 强抢 H7 怎么办？</strong>
+          <div style="margin-top:4px;color:var(--muted)">
+            白占下腹 H7，黑 5 立刻<strong>反占右腹 I8</strong> 形成铁三角 → 黑 7 <strong>J8</strong> 冲横活三 → 黑 9 <strong>K7</strong> → 黑 11 <strong>K8 冲四</strong> → 黑 13 <strong>K9 双活三</strong>！
+          </div>
+        </div>
+      `,
+      lessons: [
+        {
+          id: "puyue_1",
+          badge: "白4=G9 · 11手",
+          tag: "最核心必修 · 11手「Z字双剑」速杀",
+          title: "浦月一：白4挡左上 G9 → Z字双剑阵 11 手绝杀",
+          summary: "浦月最经典必胜杀招！黑5抢下腹 H7、黑7落 G8 摆出「Z字双剑阵」(G8-H8 与 H7-I7)，无论白8堵哪边，黑棋只需一步跳活三接一步双活三，11~13手直接收工！",
+          variants: [
+            {
+              label: "主线（白8堵下 G7 → J8→H6 11手杀）",
+              moves: ["H8","I9","I7","G9","H7","J6","G8","G7","J8","I8","H6"],
+              notes: [
+                "黑1落天元 H8。",
+                "白2斜贴右上角 I9（斜止开局）。",
+                "黑3落右下角 I7，正式确立「浦月」开局！黑1-黑3形成斜活二 H8-I7，而白2(I9)正好落在这条斜线之外，防守效率大减。",
+                "白4挡在左上 G9，阻断黑棋斜活二向上延伸（同时与 I9 形成横跳二）。",
+                "黑5核心要点 H7！立刻构成「铁三角」(H8-H7-I7)，同时拥有竖活二 H8-H7 和横活二 H7-I7。",
+                "白6挡在右下 J6，彻底封死黑棋原来的斜活二。",
+                "黑7神来之笔 G8 ——「Z字双剑阵」(G8-H8 / H7-I7) 成型！上下两道平行横活二错位交织，暗藏 F7 与 J8 两个致命跳活三！",
+                "白8堵在 G7，想阻止黑棋在下方出横活三。",
+                "黑9立刻使出口诀『堵左下，跳右上』：落 J8 走出跳横活三（G8-H8-.-J8）！同时 J8 与 I7 连成新斜活二！",
+                "白10无论挡 I8、F8 还是 K8 都完全无解。",
+                "黑11落子 H6 —— 11手双活三绝杀！竖向 H8-H7-H6 活三 + 斜向 H6-I7-J8 活三，快如闪电！"
+              ]
+            },
+            {
+              label: "变着A：白8改堵右 I8（F7→H9 11手杀）",
+              moves: ["H8","I9","I7","G9","H7","J6","G8","I8","F7","G7","H9"],
+              notes: [
+                "黑1 H8。","白2 I9。","黑3 浦月 I7。","白4 挡左上 G9。","黑5 下腹 H7。","白6 挡右下 J6。","黑7 G8 摆出「Z字双剑阵」！",
+                "如果白8改堵在右侧 I8，防止黑棋向右跳 J8 呢？",
+                "黑9立刻『堵右上，跳左下』：落 F7 走出跳横活三（F7-.-H7-I7）！同时 F7-G8 连成强力斜活二！",
+                "白10无论挡 G7、E7 还是 J7 都逃不掉。",
+                "黑11落子 H9 —— 11手双活三绝杀！竖向 H7-H8-H9 活三 + 斜向 F7-G8-H9 活三，完美对称！"
+              ]
+            },
+            {
+              label: "变着B：白8改堵下 H6（F7→F8→F9 13手杀）",
+              moves: ["H8","I9","I7","G9","H7","J6","G8","H6","F7","G7","F8","I8","F9"],
+              notes: [
+                "黑1 H8。","白2 I9。","黑3 I7。","白4 G9。","黑5 H7。","白6 J6。","黑7 G8 Z字双剑阵！",
+                "如果白8聪明地堵在 H6，先防黑棋竖向向下延伸呢？",
+                "黑9照样左下跳横活三 F7（F7-.-H7-I7）！顺便在 F 列埋下一颗尖兵！",
+                "白10被迫挡 G7（挡 E7 或 J7 同样必死）。",
+                "黑11顺手落 F8，冲出横活三 F8-G8-H8！同时立起 F7-F8 竖活二！",
+                "白12挡在 I8（挡 E8 结局一致）。",
+                "黑13落子 F9 —— 双活三绝杀！竖向 F7-F8-F9 活三 + 斜向 F9-G8-H7 活三，13手照样击穿！"
+              ]
+            }
+          ]
+        },
+        {
+          id: "puyue_2",
+          badge: "白4=J6 · 11手",
+          tag: "通吃挡右下 · 11手「左下剪刀杀」",
+          title: "浦月二：白4挡右下 J6 → 黑5 H7 左下剪刀 11 手绝杀",
+          summary: "白4先挡右下 J6 时，除了照样走 Z 字双剑阵（5.H7→7.G8 或 5.G8→7.H7），还可以走 7.G6 左下剪刀，11 手双活三极速终局！",
+          variants: [
+            {
+              label: "主线（7.G6 → 9.F7 → 11.H5 11手杀）",
+              moves: ["H8","I9","I7","J6","H7","G9","G6","F5","F7","G7","H5"],
+              notes: [
+                "黑1 H8。","白2 I9。","黑3 浦月 I7。",
+                "白4先挡在右下 J6，阻断斜活二向下延伸。",
+                "黑5照样占据下腹要点 H7！构成铁三角双活二。",
+                "白6补挡左上 G9，封死斜线两端。",
+                "黑7巧妙向空旷的左下角落子 G6！形成斜活二 H7-G6，同时瞄准 F7 与 H5 两个绝杀交点。",
+                "白8挡在 F5，防黑棋沿斜线向下冲三。",
+                "黑9落 F7 跳横活三（F7-.-H7-I7）！注意 F7 与 G6 已经连成新的右下斜活二！",
+                "白10无论挡 G7、E7 还是 J7 都无法阻止。",
+                "黑11落子 H5 —— 11手惊艳双活三！斜向 F7-G6-H5 连活三 + 竖向 H8-H7-.-H5 跳活三，绝对必胜！"
+              ]
+            },
+            {
+              label: "变着：照样摆 Z 字双剑（5.G8→7.H7 11手杀）",
+              moves: ["H8","I9","I7","J6","G8","G9","H7","G7","J8","K8","H6"],
+              notes: [
+                "黑1 H8。","白2 I9。","黑3 I7。","白4 挡右下 J6。",
+                "黑5也可以先走 G8（横向活二 G8-H8）！",
+                "白6挡左上 G9。",
+                "黑7补 H7，再次还原「Z字双剑阵」！",
+                "白8挡左下 G7。",
+                "黑9右上跳横活三 J8！","白10挡 K8（挡 F8/I8 一样）。",
+                "黑11落 H6 —— 完全还原浦月一的 11 手双活三绝杀！"
+              ]
+            }
+          ]
+        },
+        {
+          id: "puyue_3",
+          badge: "白4=I8 · 11手",
+          tag: "白占右腹无威胁 · 11手速杀",
+          title: "浦月三：白4堵右腹 I8 → 黑5 H7 照样 11 手双活三",
+          summary: "很多对手以为白4走 I8 像花月一样强防，其实在浦月中白棋的 I9-I8 竖活二早已被黑3(I7)顶死了！黑5直接抢 H7 摆出 Z 字双剑，11手轻松拿下。",
+          variants: [
+            {
+              label: "主线（白6=J6 → 7.G8 Z字阵 11手杀）",
+              moves: ["H8","I9","I7","I8","H7","J6","G8","F8","F7","G7","H9"],
+              notes: [
+                "黑1 H8。","白2 I9。","黑3 浦月 I7。",
+                "白4抢占右腹 I8，想模仿花月的最强防。但注意：白2-白4(I9-I8)向下正好撞在黑3(I7)上，是个死头二，毫无反击力！",
+                "黑5爽快占据下腹 H7！铁三角轻松到手。",
+                "白6急忙挡右下 J6。",
+                "黑7补 G8 摆出「Z字双剑阵」！而且因为白4已经替我们堵死了 I8，我们直接看左边！",
+                "白8挡在 F8 阻断横向。",
+                "黑9直接左下跳横活三 F7（F7-.-H7-I7）！",
+                "白10挡 G7（无论挡哪格都无解）。",
+                "黑11落子 H9 —— 11手双活三绝杀！竖向 H7-H8-H9 + 斜向 F7-G8-H9，行云流水！"
+              ]
+            },
+            {
+              label: "变着：白6改挡 G9（7.G6 剪刀 11手杀）",
+              moves: ["H8","I9","I7","I8","H7","G9","G6","F5","F7","G7","H5"],
+              notes: [
+                "黑1 H8。","白2 I9。","黑3 I7。","白4 堵右腹 I8。","黑5 H7。",
+                "若白6改挡左上 G9……",
+                "黑7直接走左下剪刀 G6！",
+                "白8挡 F5。",
+                "黑9跳横活三 F7！","白10挡 G7。",
+                "黑11落 H5 —— 斜向 F7-G6-H5 + 跳竖 H8-H7-.-H5 双活三，依然 11 手绝杀！"
+              ]
+            }
+          ]
+        },
+        {
+          id: "puyue_4",
+          badge: "白4=H7 强防 · 13手",
+          tag: "破解强防下腹 · 冲四收网绝杀",
+          title: "浦月四：白4强占下腹 H7 → 黑5反占 I8 铁三角 13 手绝杀",
+          summary: "如果对手懂行，白4直接抢占 H7 破坏你的 Z 字双剑阵怎么办？记住口诀：『白占下腹，黑占右腹』！黑5反占 I8 摆右翼铁三角，先横活三再冲四收网双活三！",
+          variants: [
+            {
+              label: "主线（9.K7 → 11.K8冲四 → 13.K9 13手杀）",
+              moves: ["H8","I9","I7","H7","I8","J6","J8","G8","K7","J7","K8","L8","K9"],
+              notes: [
+                "黑1 H8。","白2 I9。","黑3 浦月 I7。",
+                "白4强防 H7！抢先占领下腹要地，阻止黑棋摆出左下 Z 字双剑阵。",
+                "黑5立刻反手抢占右腹 I8！一举形成右翼「铁三角」(H8-I8-I7)，同时顶死白2(I9)向下空间。",
+                "白6挡在右下 J6 防斜线。",
+                "黑7直接落 J8，冲出横向连活三 H8-I8-J8！把战火全面烧向右翼空旷区！",
+                "白8挡在左侧 G8（防止黑棋往左发展）。",
+                "黑9神手 K7！与 J8 形成斜活二，与 I7 形成横跳二，一步威胁 K8 冲四接多线杀招！",
+                "白10落 J7 阻断黑棋横向跳二。",
+                "黑11果断落 K8 冲四（H8-I8-J8-K8）！强逼白12必须补 L8，同时自己在 K 列立起 K7-K8 竖活二！",
+                "白12绝对先手被迫挡在 L8。",
+                "黑13落子 K9 —— 双活三绝杀！竖向 K7-K8-K9 活三 + 斜向 I7-J8-K9 活三，完美破除白4=H7强防！"
+              ]
+            },
+            {
+              label: "变着：黑9走 J7、白10堵 J9（15手冲四连杀）",
+              moves: ["H8","I9","I7","H7","I8","J6","J8","G8","J7","J9","K8","L8","K9","H6","K6"],
+              notes: [
+                "黑1 H8。","白2 I9。","黑3 I7。","白4 强防 H7。","黑5 反占右腹 I8。","白6 J6。","黑7 横活三 J8！","白8 挡左 G8。",
+                "黑9也可以直接贴身走 J7（连起 I7-J7 与 J7-J8 双活二）！",
+                "白10急忙堵上方 J9 阻断竖活二。",
+                "黑11顺手 K8 冲四（H8-I8-J8-K8）！",
+                "白12被迫挡 L8。",
+                "黑13落 K9 冲斜活三（I7-J8-K9）！同时连起 K8-K9 竖活二！",
+                "白14挡下端 H6（挡 L10 同样必败）。",
+                "黑15落子 K6 —— 双活三绝杀！竖向 K9-K8-.-K6 跳活三 + 斜向 I8-J7-K6 活三，15手锁死胜局！"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: "yuyue",
+      icon: "🌧️",
+      name: "雨月",
+      code: "直止第六局 · D6",
+      opening: ["H8", "H9", "I8"],
+      tagline: "横连活二起手，远离白2向右下方展开「倒Z双剑」或「下沉菱形」必杀",
+      w4Presets: [
+        { move: "G8", label: "4.G8(最强斜夹)" },
+        { move: "J8", label: "4.J8(挡右)" },
+        { move: "H7", label: "4.H7(软防)" },
+        { move: "I9", label: "4.I9(横压顶)" }
+      ],
+      cheatHtml: `
+        <div class="cheat-box">
+          <strong>① 雨月核心原则：远离白 2（左上方），全军向「右下方」压进！</strong>
+          <div class="ascii-box">  白2(H9)
+  黑1(H8) 黑3(I8)
+        黑5(I7) 黑7(J7)  ← 倒Z双剑阵！</div>
+          <div style="margin-top:6px;color:var(--muted)">
+            白 2 在黑 1 正上方，因此左上方狭窄、<strong>右下方极其开阔</strong>！面对白 4 挡左 <strong>G8</strong> 或挡右 <strong>J8</strong>，黑 5 稳占 <strong>I7</strong> 摆铁三角，黑 7 走 <strong>J7</strong> 摆出「倒Z双剑」！
+          </div>
+        </div>
+        <div class="cheat-box">
+          <strong>② 倒 Z 双剑两路绝杀口诀</strong>
+          <div style="margin-top:4px;color:var(--muted)">
+            • 黑 9 冲横活三 <strong>K7</strong>（I7-J7-K7）：<br/>
+            　— 白 10 挡左边 <strong>H7</strong> → 黑 11 冲斜活三 <strong>J6</strong> → 黑 13 <strong>I5 双活三</strong>！<br/>
+            　— 白 10 挡右边 <strong>L7</strong> → 黑 11 反方向跳冲四 <strong>G7</strong> 逼白 12 补 H7 → 黑 13 <strong>I9 双活三</strong>！
+          </div>
+        </div>
+        <div class="cheat-box">
+          <strong>③ 白 4 软防不挡横活二（如 H7）？</strong>
+          <div style="margin-top:4px;color:var(--muted)">
+            黑 5 直接冲横活三 <strong>J8</strong> → 黑 7 落 <strong>I7</strong> → 黑 9 反方向跳冲四 <strong>F8</strong> → 黑 11 <strong>H6</strong> → 黑 13 <strong>I5 双活三</strong>！
+          </div>
+        </div>
+      `,
+      lessons: [
+        {
+          id: "yuyue_1",
+          badge: "白4=G8 最强防 · 13手",
+          tag: "破最强斜夹 · 13手「倒Z双剑」绝杀",
+          title: "雨月一：白4最强防 G8 → 黑5 I7 倒Z双剑 13 手绝杀",
+          summary: "白4走 G8 是雨月最强防守（封锁横活二左端，同时与白2构成 H9-G8 斜活二）。黑5落 I7 摆铁三角，黑7走 J7 摆「倒Z双剑」，无论白10挡哪头都 13 手必杀！",
+          variants: [
+            {
+              label: "主线（白10挡左 H7 → 11.J6 → 13.I5 杀）",
+              moves: ["H8","H9","I8","G8","I7","J8","J7","K6","K7","H7","J6","G9","I5"],
+              notes: [
+                "黑1落天元 H8。",
+                "白2紧贴正上方 H9（直止开局）。",
+                "黑3紧贴黑1右侧落 I8，正式确立「雨月」开局！黑棋起手直接形成横向连活二 H8-I8。",
+                "白4最强防 G8！不仅堵住了黑棋横活二左端，还和白2(H9)连成反击斜活二 H9-G8。",
+                "黑5向空旷右下方展开落 I7！一举构成「铁三角」(H8-I8-I7)，同时造出竖活二 I8-I7 与斜活二 H8-I7。",
+                "白6挡在右侧 J8，彻底封死黑棋原来的横活二。",
+                "黑7落 J7 ——「倒Z双剑阵」(H8-I8 / I7-J7) 完成！同时形成横活二 I7-J7 与斜活二 I8-J7！",
+                "白8挡在 K6，防范黑棋沿 I8-J7 斜线继续右下扩张。",
+                "黑9果断发动总攻：落 K7 冲横活三（I7-J7-K7）！白10无论挡左 H7 还是挡右 L7 都已落入陷阱！",
+                "白10选择挡在左侧 H7。",
+                "黑11立刻借 H8-I7 冲出斜活三 J6（H8-I7-J6）！注意 J6 与 K7 已经悄悄连成新的斜活二！",
+                "白12挡在 G9（改挡 K5 结局完全相同）。",
+                "黑13一剑封喉落 I5 —— 双活三绝杀！斜向 I5-J6-K7 活三 + 竖向 I8-I7-.-I5 跳活三，13手强破最强防！"
+              ]
+            },
+            {
+              label: "变着：白10改挡右 L7（跳冲四 G7 → I9 13手杀）",
+              moves: ["H8","H9","I8","G8","I7","J8","J7","K6","K7","L7","G7","H7","I9"],
+              notes: [
+                "黑1 H8。","白2 H9。","黑3 雨月 I8。","白4 最强防 G8。","黑5 铁三角 I7。","白6 挡右 J8。","黑7 倒Z双剑 J7。","白8 挡 K6。","黑9 横活三 K7！",
+                "如果白10改挡在右侧 L7 呢？记住无禁手万能心法：『白堵一头，反手跳冲四』！",
+                "黑11立刻向左侧跳冲四 G7（G7-.-I7-J7-K7）！强逼白12补 H7，同时白赚一颗斜线奇兵 G7！",
+                "白12绝对先手被迫挡在 H7。",
+                "黑13落子 I9 —— 华丽双活三绝杀！竖向 I7-I8-I9 活三 + 斜向 G7-H8-I9 活三，13手绝妙反杀！"
+              ]
+            }
+          ]
+        },
+        {
+          id: "yuyue_2",
+          badge: "白4=G8 菱形流 · 15手",
+          tag: "下沉菱形阵 · 冲四破防绝杀",
+          title: "雨月二：白4=G8 另一杀法 →「下沉菱形阵」15 手绝杀",
+          summary: "如果你特别喜欢花月的「空心菱形阵 ◇」，雨月同样可以玩！黑5=J7、黑7=H7、黑9=I6 在下方摆出「下沉菱形」(I8-H7-J7-I6)，15手冲四接双活三必胜！",
+          variants: [
+            {
+              label: "主线（白12=G4 → 13.H6冲四 → 15.G6 杀）",
+              moves: ["H8","H9","I8","G8","J7","J8","H7","I7","I6","K6","H5","G4","H6","H4","G6"],
+              notes: [
+                "黑1 H8。","白2 H9。","黑3 雨月 I8。","白4 最强斜夹 G8。",
+                "黑5先手大斜走 J7，与 I8 构成斜活二 I8-J7。",
+                "白6封死右侧 J8。",
+                "黑7落 H7！此时 H8-H7 竖活二、I8-H7 斜活二、H7-.-J7 跳活二齐发，威胁下一步 I7 直接成活三+多向连接！",
+                "白8被迫抢占中心 I7 阻断连接。",
+                "黑9落 I6 ——「下沉菱形阵」(I8, H7, J7, I6) 完美落位！",
+                "白10挡在 K6 防止黑棋右侧连接。",
+                "黑11沿左下冲出斜活三 H5（H5-I6-J7）！",
+                "白12挡在 G4（若白改挡 K8，黑棋走法完全相同）。",
+                "黑13精准一击 H6 冲四（H8-H7-H6-H5）！强逼白14补 H4，同时为第15手搭好横线桥梁！",
+                "白14被迫挡在 H4。",
+                "黑15落子 G6 —— 双活三绝杀！横向 G6-H6-I6 活三 + 斜向 G6-H7-I8 活三，优雅收官！"
+              ]
+            },
+            {
+              label: "变着：白12改挡 K8（同样 H6冲四→G6 杀）",
+              moves: ["H8","H9","I8","G8","J7","J8","H7","I7","I6","K6","H5","K8","H6","H4","G6"],
+              notes: [
+                "黑1 H8。","白2 H9。","黑3 雨月 I8。","白4 最强斜夹 G8。","黑5 大斜 J7。","白6 挡右 J8。","黑7 H7 双活二。","白8 被迫堵心 I7。","黑9 落 I6，下沉菱形阵成型！","白10 挡 K6。",
+                "黑11斜活三 H5（H5-I6-J7）。",
+                "即使白12改挡右上端 K8……",
+                "黑13照样落 H6 冲四（H8-H7-H6-H5）！",
+                "白14被迫挡在 H4。",
+                "黑15落子 G6 —— 横向 G6-H6-I6 + 斜向 G6-H7-I8 双活三，一模一样绝杀！"
+              ]
+            }
+          ]
+        },
+        {
+          id: "yuyue_3",
+          badge: "白4=J8 · 13手",
+          tag: "白4挡右侧 · 田字下压 13 手绝杀",
+          title: "雨月三：白4挡右侧 J8 → 黑5 I7「田字下压」13 手绝杀",
+          summary: "白4先挡右侧 J8 时，黑5照样走 I7！黑7既可以走 H7 摆出厚实的「田字四子阵」(H8-I8-H7-I7) 13手直压必胜，也可以走 J7 还原雨月一的倒Z双剑杀！",
+          variants: [
+            {
+              label: "主线（7.H7 田字下压 → 13.J6 双活三）",
+              moves: ["H8","H9","I8","J8","I7","G8","H7","G7","I6","I5","G6","F5","J6"],
+              notes: [
+                "黑1 H8。","白2 H9。","黑3 雨月 I8。",
+                "白4先挡住横活二右侧 J8。",
+                "黑5核心要点不变，稳落 I7 摆铁三角！",
+                "白6补挡左侧 G8，把横活二两端封死。",
+                "黑7落 H7 ——「田字四子阵」(H8-I8-H7-I7) 浑然一体！不仅有横活二 H7-I7、竖活二 I8-I7，还有双斜活二 H8-I7 和 I8-H7！",
+                "白8挡在左侧 G7 防横活三。",
+                "黑9顺势落 I6，走出竖活三 I8-I7-I6！（注意：上方 I9 敞开，这是标准连活三！）",
+                "白10挡在下方 I5。",
+                "黑11立刻转攻斜线：落 G6 冲斜活三（G6-H7-I8）！同时 G6-.-I6 暗藏横向跳杀！",
+                "白12挡在 F5（挡 J9 同样必死）。",
+                "黑13落子 J6 —— 惊艳双活三绝杀！斜向 H8-I7-J6 连活三 + 横向 G6-.-I6-J6 跳活三，13手干脆利落！"
+              ]
+            },
+            {
+              label: "变着：黑7改走 J7（还原倒Z双剑 13手杀）",
+              moves: ["H8","H9","I8","J8","I7","G8","J7","K6","K7","H7","J6","G9","I5"],
+              notes: [
+                "黑1 H8。","白2 H9。","黑3 I8。","白4 挡右 J8。","黑5 I7。","白6 挡左 G8。",
+                "黑7如果不想多记，直接走 J7 —— 完全还原雨月一的「倒Z双剑阵」！",
+                "白8 K6。","黑9 K7 横活三。","白10 H7。","黑11 J6 斜活三。","白12 G9。",
+                "黑13落 I5 —— 同样 13 手双活三绝杀！"
+              ]
+            }
+          ]
+        },
+        {
+          id: "yuyue_4",
+          badge: "白4=H7 / I9 · 13手",
+          tag: "惩罚软防与压顶 · 反手跳冲四速杀",
+          title: "雨月四：白4软防 H7（含白4=I9压顶变着）→ 5.J8 先手速杀",
+          summary: "只要白4没挡住黑棋横活二的两端（无论是软防 H7 还是横压顶 I9），黑5直接右冲 J8 走出横活三抢占绝对先手！随后接跳冲四，13手速杀！",
+          variants: [
+            {
+              label: "主线（白4=H7 软防 → 9.F8跳冲四 → 13.I5 杀）",
+              moves: ["H8","H9","I8","H7","J8","K8","I7","J6","F8","G8","H6","G5","I5"],
+              notes: [
+                "黑1 H8。","白2 H9。","黑3 雨月 I8。",
+                "白4软防 H7，漏挡了黑棋的横活二 H8-I8！",
+                "黑5毫不犹豫直接落 J8，冲出横向连活三（H8-I8-J8）抢先手！",
+                "白6挡在右侧 K8。",
+                "黑7落 I7，同时构成 I8-I7 竖活二与 J8-I7 斜活二，全面渗透下方。",
+                "白8挡在 J6 阻断 H8-I7 斜线。",
+                "黑9经典『反方向跳冲四』：落 F8（F8-.-H8-I8-J8）！逼白10填 G8，同时白赚一颗左翼战略子 F8！",
+                "白10绝对先手被迫挡在 G8。",
+                "黑11立刻落 H6 冲斜活三（H6-I7-J8）！注意 H6 与刚白嫖的 F8 正好在同一条大斜线上！",
+                "白12挡在 G5（挡 K9 结局一致）。",
+                "黑13落子 I5 —— 双活三绝杀！竖向 I8-I7-.-I5 跳活三 + 斜向 F8-.-H6-I5 跳活三，教科书级跳冲借力杀！"
+              ]
+            },
+            {
+              label: "变着：白4=I9 横压顶（5.J8 先手 → 17手连杀）",
+              moves: ["H8","H9","I8","I9","J8","G8","I7","J6","H7","K7","L8","K8","K9","H6","J10","I11","J9"],
+              notes: [
+                "黑1 H8。","白2 H9。","黑3 雨月 I8。",
+                "如果白4走 I9 与白2形成横活二压顶呢？",
+                "黑5照样直接落 J8 冲横活三抢先手！",
+                "白6挡左 G8（避免黑棋向左发展）。",
+                "黑7落 I7 双活二！","白8挡右下 J6。",
+                "黑9补 H7 形成厚重中腹！","白10挡 K7。",
+                "黑11跳冲四 L8（H8-I8-J8-.-L8）！","白12被迫挡 K8。",
+                "黑13借势落 K9 冲斜活三（I7-J8-K9）！","白14挡 H6。",
+                "黑15再落 J10 冲斜活三（J10-K9-L8）！","白16挡 I11。",
+                "黑17落子 J9 —— 绝杀双活三！竖向 J10-J9-J8 + 横向 I9被隔？不：斜向 H7-I8-J9？注意 I9是白，这里竖向 J10-J9-J8 活三 + 斜向 H7-I8-J9 活三（G6与K10皆空）！完美收网！"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: "yunyue",
+      icon: "☁️",
+      name: "云月",
+      code: "斜止第六局 · I6",
+      opening: ["H8", "I9", "I8"],
+      tagline: "省脑秘诀：云月 = 雨月的左右镜像！背会雨月，左右翻转往左下打即通杀云月",
+      w4Presets: [
+        { move: "J8", label: "4.J8(最强斜夹)" },
+        { move: "G8", label: "4.G8(挡左)" },
+        { move: "I7", label: "4.I7(软防)" },
+        { move: "H9", label: "4.H9(横压顶)" }
+      ],
+      cheatHtml: `
+        <div class="cheat-box">
+          <strong>① 终极偷懒秘诀：云月就是「左右镜像版」雨月！</strong>
+          <div class="ascii-box">  雨月:  白2(H9)        │  云月:        白2(I9)
+         黑1(H8) 黑3(I8)│         黑1(H8) 黑3(I8)
+         → 往【右下方】杀│         → 往【左下方】杀！</div>
+          <div style="margin-top:6px;color:var(--muted)">
+            第 3 手落完后，两盘棋的黑白子完全是<strong>左右对称镜像</strong>！白 2 换到右侧 I9 后，你只要把刚才学的雨月套路全部<strong>向左下方镜像展开</strong>即可，零额外记忆负担！
+          </div>
+        </div>
+        <div class="cheat-box">
+          <strong>② 云月快速对照表（背雨月 = 会云月）</strong>
+          <div style="margin-top:4px;color:var(--muted)">
+            • 白 4 最强斜夹 <strong>J8</strong> → 黑 5 <strong>H7</strong> + 黑 7 <strong>G7</strong> 摆左下「Z字双剑」→ <strong>F7 → G6 → H5</strong> 双活三！<br/>
+            • 白 4 挡左 <strong>G8</strong> → 黑 5 <strong>H7</strong> + 黑 7 <strong>I7</strong> 摆「田字下压」→ <strong>H6 → J6 → G6</strong> 双活三！<br/>
+            • 白 4 软防 <strong>I7</strong> / 压顶 <strong>H9</strong> → 黑 5 直接左冲横活三 <strong>G8</strong> 抢先手速杀！
+          </div>
+        </div>
+      `,
+      lessons: [
+        {
+          id: "yunyue_1",
+          badge: "白4=J8 最强防 · 13手",
+          tag: "破最强右斜夹 · 左下双剑 13 手绝杀",
+          title: "云月一：白4最强防 J8 → 黑5 H7 左下双剑 13 手绝杀",
+          summary: "白4走 J8 是云月最强防守（封锁横活二右端，并与白2构成 I9-J8 斜活二）。黑棋直接用雨月一的左右镜像：黑5 H7、黑7 G7 摆出左下双剑，13手必杀！",
+          variants: [
+            {
+              label: "主线（白10挡右 I7 → 11.G6 → 13.H5 杀）",
+              moves: ["H8","I9","I8","J8","H7","G8","G7","F6","F7","I7","G6","J9","H5"],
+              notes: [
+                "黑1落天元 H8。",
+                "白2斜贴右上角 I9（斜止开局）。",
+                "黑3紧贴黑1右侧落 I8（正位于白2正下方），正式确立「云月」开局！此时局面与雨月完全左右镜像！",
+                "白4最强防 J8！既堵住黑棋横活二右端，又与白2形成 I9-J8 反击斜活二。",
+                "黑5远离白2，向左下方落子 H7！构成左下铁三角（H8-I8-H7）。",
+                "白6补挡左侧 G8，封死横活二两端。",
+                "黑7落 G7 —— 左下「Z字双剑阵」(H8-I8 / G7-H7) 完成！",
+                "白8挡在 F6，阻止黑棋沿 H8-G7 斜线继续推进。",
+                "黑9立刻发动总攻：落 F7 冲横活三（F7-G7-H7）！白10无论挡右 I7 还是挡左 E7 都必死！",
+                "白10挡在右侧 I7。",
+                "黑11立刻沿 I8-H7 冲出斜活三 G6（I8-H7-G6）！",
+                "白12挡在 J9（改挡 F5 结局一致）。",
+                "黑13落子 H5 —— 双活三绝杀！斜向 F7-G6-H5 活三 + 竖向 H8-H7-.-H5 跳活三，13手干净击穿！"
+              ]
+            },
+            {
+              label: "变着：白10改挡左 E7（跳冲四 J7 → H9 13手杀）",
+              moves: ["H8","I9","I8","J8","H7","G8","G7","F6","F7","E7","J7","I7","H9"],
+              notes: [
+                "黑1 H8。","白2 I9。","黑3 云月 I8。","白4 最强防 J8。","黑5 H7。","白6 G8。","黑7 G7 左下双剑。","白8 F6。","黑9 F7 横活三！",
+                "若白10改挡左侧 E7……",
+                "黑11立刻向右侧『反方向跳冲四』J7（F7-G7-H7-.-J7）！强逼白12补 I7！",
+                "白12绝对先手被迫挡在 I7。",
+                "黑13落子 H9 —— 双活三绝杀！竖向 H7-H8-H9 活三 + 斜向 H9-I8-J7 活三，13手惊艳绝杀！"
+              ]
+            }
+          ]
+        },
+        {
+          id: "yunyue_2",
+          badge: "白4=J8 菱形流 · 15手",
+          tag: "左下菱形阵 · 冲四破防绝杀",
+          title: "云月二：白4=J8 另一杀法 →「左下菱形阵」15 手绝杀",
+          summary: "对应雨月二的下沉菱形，云月中黑5=G7、黑7=I7、黑9=H6 在左下方摆出空心菱形 (H8-G7-I7-H6)，逼白8堵心 H7 后，15手冲四接双活三必胜！",
+          variants: [
+            {
+              label: "主线（白12=J4 → 13.I6冲四 → 15.J6 杀）",
+              moves: ["H8","I9","I8","J8","G7","G8","I7","H7","H6","F6","I5","J4","I6","I4","J6"],
+              notes: [
+                "黑1 H8。","白2 I9。","黑3 云月 I8。","白4 最强斜夹 J8。",
+                "黑5大斜走 G7，与 H8 构成斜活二 H8-G7。",
+                "白6封死左侧 G8。",
+                "黑7落 I7！威胁一步 H7 强连接与横活三。",
+                "白8被迫抢占中心 H7 堵心。",
+                "黑9落 H6 —— 左下「空心菱形阵」(H8, G7, I7, H6) 完成！",
+                "白10挡在 F6 防黑棋左侧渗透。",
+                "黑11向右下冲斜活三 I5（G7-H6-I5）！",
+                "白12挡在 J4（挡 F8 同样必败）。",
+                "黑13顺手 I6 冲四（I8-I7-I6-I5）！强逼白14补 I4！",
+                "白14被迫挡在 I4。",
+                "黑15落子 J6 —— 双活三绝杀！横向 H6-I6-J6 活三 + 斜向 H8-I7-J6 活三，15手锁死胜局！"
+              ]
+            },
+            {
+              label: "变着：白12改挡 F8（同样 I6冲四→J6 杀）",
+              moves: ["H8","I9","I8","J8","G7","G8","I7","H7","H6","F6","I5","F8","I6","I4","J6"],
+              notes: [
+                "黑1 H8。","白2 I9。","黑3 云月 I8。","白4 最强斜夹 J8。","黑5 大斜 G7。","白6 挡左 G8。","黑7 I7 双活二。","白8 被迫堵心 H7。","黑9 落 H6，左下菱形阵成型！","白10 挡 F6。",
+                "黑11斜活三 I5（G7-H6-I5）。",
+                "白12改挡左上端 F8 也毫无作用。",
+                "黑13照样落 I6 冲四（I8-I7-I6-I5）！","白14被迫挡 I4。",
+                "黑15落子 J6 —— 横向 H6-I6-J6 + 斜向 H8-I7-J6 双活三绝杀！"
+              ]
+            }
+          ]
+        },
+        {
+          id: "yunyue_3",
+          badge: "白4=G8 · 13手",
+          tag: "白4挡左侧 · 田字下压 13 手绝杀",
+          title: "云月三：白4挡左侧 G8 → 黑5 H7「田字下压」13 手绝杀",
+          summary: "白4挡住横活二左侧 G8 时，黑5稳占 H7、黑7落 I7 摆出「田字四子阵」(H8-I8-H7-I7)，黑9冲竖活三 H6，黑11转斜活三 J6，13手落 G6 双活三！",
+          variants: [
+            {
+              label: "主线（7.I7 田字下压 → 13.G6 双活三）",
+              moves: ["H8","I9","I8","G8","H7","J8","I7","J7","H6","H5","J6","K5","G6"],
+              notes: [
+                "黑1 H8。","白2 I9。","黑3 云月 I8。",
+                "白4先挡横活二左侧 G8。",
+                "黑5核心要点 H7，建立左下根据地。",
+                "白6封死右侧 J8。",
+                "黑7落 I7 ——「田字四子阵」(H8-I8-H7-I7) 成型，四面八方全是活二！",
+                "白8挡在右侧 J7 防横活三。",
+                "黑9顺势落 H6，走出竖向连活三 H8-H7-H6！",
+                "白10挡在下方 H5。",
+                "黑11转攻斜线落 J6，冲出斜活三 H8-I7-J6！",
+                "白12挡在 K5（挡 G9 同样无解）。",
+                "黑13落子 G6 —— 双活三绝杀！斜向 I8-H7-G6 连活三 + 横向 G6-H6-.-J6 跳活三，13手一锤定音！"
+              ]
+            },
+            {
+              label: "变着：黑7改走 G7（还原左下双剑 13手杀）",
+              moves: ["H8","I9","I8","G8","H7","J8","G7","F6","F7","I7","G6","J9","H5"],
+              notes: [
+                "黑1 H8。","白2 I9。","黑3 I8。","白4 挡左 G8。","黑5 H7。","白6 挡右 J8。",
+                "黑7如果直接走 G7，就完全还原云月一的左下双剑阵！",
+                "白8 F6。","黑9 F7 横活三。","白10 I7。","黑11 G6 斜活三。","白12 J9。",
+                "黑13落 H5 —— 同样 13 手双活三绝杀！"
+              ]
+            }
+          ]
+        },
+        {
+          id: "yunyue_4",
+          badge: "白4=I7 / H9 · 13手",
+          tag: "惩罚软防与压顶 · 左冲活三速杀",
+          title: "云月四：白4软防 I7（含白4=H9压顶变着）→ 5.G8 先手速杀",
+          summary: "如果白4没挡住横活二两端（如软防 I7 或走 H9 与白2压顶），黑5立刻向左冲横活三 G8 抢占先手，配合反方向跳冲四 K8，13手直接终局！",
+          variants: [
+            {
+              label: "主线（白4=I7 软防 → 9.K8跳冲四 → 13.H5 杀）",
+              moves: ["H8","I9","I8","I7","G8","F8","H7","G6","K8","J8","I6","J5","H5"],
+              notes: [
+                "黑1 H8。","白2 I9。","黑3 云月 I8。",
+                "白4软防 I7，没有挡住黑棋横活二的两端！",
+                "黑5立刻向左落子 G8，冲出横向连活三（G8-H8-I8）抢占绝对先手！",
+                "白6挡在左侧 F8。",
+                "黑7落 H7，同时连出 H8-H7 竖活二与 G8-H7 斜活二！",
+                "白8挡在 G6 阻断 I8-H7 斜线。",
+                "黑9经典『反方向跳冲四』：落 K8（G8-H8-I8-.-K8）！强逼白10填 J8，同时白赚右翼奇兵 K8！",
+                "白10绝对先手被迫挡在 J8。",
+                "黑11立刻落 I6 冲斜活三（G8-H7-I6）！而且 I6 与刚白嫖的 K8 同在一条斜线上！",
+                "白12挡在 J5（挡 F9 同样必死）。",
+                "黑13落子 H5 —— 双活三绝杀！竖向 H8-H7-.-H5 跳活三 + 斜向 K8-.-I6-H5 跳活三，13手教科书速杀！"
+              ]
+            },
+            {
+              label: "变着：白4=H9 横压顶（5.G8 先手 → 17手连杀）",
+              moves: ["H8","I9","I8","H9","G8","J8","H7","G6","I7","F7","E8","F8","F9","I6","G10","H11","G9"],
+              notes: [
+                "黑1 H8。","白2 I9。","黑3 云月 I8。",
+                "若白4走 H9 与白2组成横活二压顶……",
+                "黑5照样直接左冲横活三 G8 抢先手！",
+                "白6挡右 J8。",
+                "黑7落 H7 双活二！","白8挡 G6。",
+                "黑9补 I7 巩固下腹！","白10挡 F7。",
+                "黑11向左侧跳冲四 E8（E8-.-G8-H8-I8）！","白12被迫挡 F8。",
+                "黑13借势落 F9 冲斜活三（H7-G8-F9）！","白14挡 I6。",
+                "黑15再落 G10 冲斜活三（E8-F9-G10）！","白16挡 H11。",
+                "黑17落子 G9 —— 绝杀双活三！竖向 G10-G9-G8 活三 + 斜向 I7-H8-G9 活三，完美收网！"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // REAL-TIME PATTERN ANALYZER & TACTICAL AI
+  // =========================================================================
+  function analyzeBoardPatterns(board) {
+    const lines = [];
+    const seen = new Set();
+    function scanLine(r0, c0, dr, dc) {
+      const cells = [];
+      let r = r0, c = c0;
+      while (r >= 0 && r < N && c >= 0 && c < N) {
+        cells.push([r, c, board[r][c]]);
+        r += dr; c += dc;
+      }
+      if (cells.length < 5) return;
+      for (const p of [1, 2]) {
+        const s = cells.map(x => x[2] === p ? '1' : (x[2] === 0 ? '0' : '2')).join('');
+        let idx = s.indexOf('11111');
+        while (idx !== -1) {
+          let end = idx + 5;
+          while (end < s.length && s[end] === '1') end++;
+          lines.push({ type: 'WIN', player: p, pts: cells.slice(idx, end).map(x => [x[0], x[1]]) });
+          idx = s.indexOf('11111', end);
+        }
+        const fourMask = new Array(s.length).fill(false);
+        for (let i = 0; i <= s.length - 5; i++) {
+          const w = s.slice(i, i + 5);
+          if (w.includes('2')) continue;
+          let ones = 0;
+          for (let k = 0; k < 5; k++) if (w[k] === '1') ones++;
+          if (ones === 4) {
+            const first = i + w.indexOf('1'), last = i + w.lastIndexOf('1');
+            const key = `F:${p}:${r0},${c0},${dr},${dc}:${first}-${last}`;
+            if (!seen.has(key)) {
+              seen.add(key);
+              const pts = [];
+              for (let k = first; k <= last; k++) { pts.push([cells[k][0], cells[k][1]]); fourMask[k] = true; }
+              lines.push({ type: 'FOUR', player: p, pts });
+            }
+          }
+        }
+        for (const pat of ['001110', '011100', '010110', '011010']) {
+          let pos = s.indexOf(pat);
+          while (pos !== -1) {
+            const first = pos + pat.indexOf('1'), last = pos + pat.lastIndexOf('1');
+            let isFour = false;
+            for (let k = first; k <= last; k++) if (fourMask[k]) isFour = true;
+            if (!isFour) {
+              const key = `L3:${p}:${r0},${c0},${dr},${dc}:${first}-${last}`;
+              if (!seen.has(key)) {
+                seen.add(key);
+                const pts = [];
+                for (let k = first; k <= last; k++) pts.push([cells[k][0], cells[k][1]]);
+                lines.push({ type: 'LIVE3', player: p, pts });
+              }
+            }
+            pos = s.indexOf(pat, pos + 1);
+          }
+        }
+        for (const pat of ['001100', '001010', '010100']) {
+          let pos = s.indexOf(pat);
+          while (pos !== -1) {
+            const first = pos + pat.indexOf('1'), last = pos + pat.lastIndexOf('1');
+            const key = `L2:${p}:${r0},${c0},${dr},${dc}:${first}-${last}`;
+            if (!seen.has(key)) {
+              seen.add(key);
+              const pts = [];
+              for (let k = first; k <= last; k++) pts.push([cells[k][0], cells[k][1]]);
+              lines.push({ type: 'LIVE2', player: p, pts });
+            }
+            pos = s.indexOf(pat, pos + 1);
+          }
+        }
+      }
+    }
+    for (let r = 0; r < N; r++) scanLine(r, 0, 0, 1);
+    for (let c = 0; c < N; c++) scanLine(0, c, 1, 0);
+    for (let r = 0; r < N; r++) scanLine(r, 0, 1, 1);
+    for (let c = 1; c < N; c++) scanLine(0, c, 1, 1);
+    for (let r = 0; r < N; r++) scanLine(r, N - 1, 1, -1);
+    for (let c = 0; c < N - 1; c++) scanLine(0, c, 1, -1);
+    return lines;
+  }
+
+  function classifyLastMove(board, r, c, p) {
+    let win = false, live4 = false, fours = 0, live3s = 0;
+    for (const [dr, dc] of DIRS) {
+      const pts = [];
+      let idx = -1;
+      for (let k = -5; k <= 5; k++) {
+        const nr = r + dr * k, nc = c + dc * k;
+        if (nr >= 0 && nr < N && nc >= 0 && nc < N) {
+          if (k === 0) idx = pts.length;
+          const v = board[nr][nc];
+          pts.push(v === p ? '1' : (v === 0 ? '0' : '2'));
+        }
+      }
+      const s = pts.join('');
+      if (s.includes('11111')) { win = true; break; }
+      let winSqs = 0;
+      for (let i = Math.max(0, idx - 4); i < Math.min(s.length, idx + 5); i++) {
+        if (s[i] === '0' && (s.slice(0,i)+'1'+s.slice(i+1)).includes('11111')) winSqs++;
+      }
+      if (winSqs >= 2) live4 = true;
+      else if (winSqs === 1) fours++;
+      else {
+        for (let i = Math.max(0, idx - 4); i < Math.min(s.length, idx + 5); i++) {
+          if (s[i] === '0' && (s.slice(0,i)+'1'+s.slice(i+1)).includes('011110')) { live3s++; break; }
+        }
+      }
+    }
+    if (win) return { code: 'WIN', label: '五连胜！' };
+    if (live4) return { code: 'LIVE4', label: '活四绝杀！' };
+    if (fours >= 2) return { code: 'DOUBLE4', label: '双四绝杀！' };
+    if (fours === 1 && live3s >= 1) return { code: 'FOUR_THREE', label: '四三绝杀！' };
+    if (live3s >= 2) return { code: 'DOUBLE3', label: '双活三绝杀！' };
+    if (fours === 1) return { code: 'FOUR', label: '冲四先手' };
+    if (live3s === 1) return { code: 'LIVE3', label: '活三先手' };
+    return { code: 'NONE', label: '' };
+  }
+
+  function evalCellForPlayer(board, r, c, p) {
+    board[r][c] = p;
+    let score = 0, win = false, live4 = 0, fours = 0, live3 = 0, sleep3 = 0, live2 = 0;
+    for (const [dr, dc] of DIRS) {
+      let s = '';
+      for (let k = -4; k <= 4; k++) {
+        const nr = r + dr * k, nc = c + dc * k;
+        if (nr < 0 || nr >= N || nc < 0 || nc >= N) s += '2';
+        else {
+          const v = board[nr][nc];
+          s += (v === p ? '1' : (v === 0 ? '0' : '2'));
+        }
+      }
+      if (s.includes('11111')) { win = true; break; }
+      if (s.includes('011110')) live4++;
+      else {
+        let w5 = 0;
+        for (let i = 0; i < s.length; i++) {
+          if (s[i] === '0' && (s.slice(0,i)+'1'+s.slice(i+1)).includes('11111')) w5++;
+        }
+        if (w5 >= 2) live4++;
+        else if (w5 === 1) fours++;
+        else if (s.includes('001110') || s.includes('011100') || s.includes('010110') || s.includes('011010')) live3++;
+        else if (s.includes('211100') || s.includes('001112') || s.includes('01112') || s.includes('21110')) sleep3++;
+        else if (s.includes('001100') || s.includes('001010') || s.includes('010100')) live2++;
+      }
+    }
+    board[r][c] = 0;
+    if (win) return 1000000;
+    if (live4 > 0 || fours >= 2) return 200000;
+    if (fours >= 1 && live3 >= 1) return 120000;
+    if (live3 >= 2) return 90000;
+    score += fours * 4500 + live3 * 6000 + sleep3 * 550 + live2 * 700;
+    score += (14 - (Math.abs(r - 7) + Math.abs(c - 7))) * 8;
+    return score;
+  }
+
+  function getBoardCands(board, rad = 2) {
+    const cands = new Set();
+    let hasStone = false;
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (board[r][c] !== 0) {
+          hasStone = true;
+          for (let dr = -rad; dr <= rad; dr++) {
+            for (let dc = -rad; dc <= rad; dc++) {
+              const nr = r + dr, nc = c + dc;
+              if (nr >= 0 && nr < N && nc >= 0 && nc < N && board[nr][nc] === 0) cands.add(nr * N + nc);
+            }
+          }
+        }
+      }
+    }
+    return { hasStone, list: [...cands].map(k => [Math.floor(k / N), k % N]) };
+  }
+
+  function scoreMoveList(board, aiPlayer) {
+    const opp = 3 - aiPlayer;
+    const { hasStone, list } = getBoardCands(board, 2);
+    if (!hasStone) return [[7, 7, 1000, 1000, 0]];
+    const scored = [];
+    for (const [r, c] of list) {
+      const myS = evalCellForPlayer(board, r, c, aiPlayer);
+      const opS = evalCellForPlayer(board, r, c, opp);
+      let total = myS * 1.08 + opS;
+      if (myS >= 1000000) total = 1e9;
+      else if (opS >= 1000000) total = 5e8 + myS;
+      else if (myS >= 200000) total = 2e8 + myS;
+      else if (opS >= 200000) total = 1e8 + myS;
+      else if (myS >= 90000) total = 7e7 + myS;
+      else if (opS >= 90000) total = 5e7 + myS;
+      scored.push([r, c, total, myS, opS]);
+    }
+    scored.sort((a, b) => b[2] - a[2]);
+    return scored;
+  }
+
+  function pickAIMove(board, aiPlayer, diff = 'normal') {
+    const opp = 3 - aiPlayer;
+    const scored = scoreMoveList(board, aiPlayer);
+    if (!scored.length) return [7, 7];
+
+    // Forced immediate win or mandatory block
+    if (scored[0][2] >= 5e7) return [scored[0][0], scored[0][1]];
+
+    if (diff === 'easy') {
+      // Easy AI: always blocks live3/four, otherwise mixes top 4 candidates so beginner can practice combinations
+      if (scored[0][4] >= 6000 || scored[0][3] >= 6000) return [scored[0][0], scored[0][1]];
+      const pool = scored.slice(0, Math.min(4, scored.length));
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      return [pick[0], pick[1]];
+    }
+
+    if (diff === 'normal') {
+      return [scored[0][0], scored[0][1]];
+    }
+
+    // Master AI ('hard'): 2-ply minimax lookahead over top 12 candidates (avoids walking into opp double-3 / 4-3 traps!)
+    const topK = scored.slice(0, Math.min(12, scored.length));
+    let bestMove = [topK[0][0], topK[0][1]];
+    let bestVal = -1e12;
+    for (const [r, c, baseTotal, myS, opS] of topK) {
+      board[r][c] = aiPlayer;
+      const oppReplies = scoreMoveList(board, opp);
+      const worstOpp = oppReplies.length ? oppReplies[0][3] : 0; // opp's strongest immediate threat next turn
+      const secondOpp = oppReplies.length > 1 ? oppReplies[1][3] : 0;
+      board[r][c] = 0;
+
+      // Penalize heavily if opponent gets a win / live4 / double-3 / 4-3 on their reply
+      let val = myS * 1.15 + opS * 0.9 - worstOpp * 1.25 - secondOpp * 0.15;
+      if (worstOpp >= 1000000) val -= 5e8;
+      else if (worstOpp >= 200000) val -= 1.5e8;
+      else if (worstOpp >= 90000) val -= 6e7;
+      if (val > bestVal) {
+        bestVal = val;
+        bestMove = [r, c];
+      }
+    }
+    return bestMove;
+  }
+
+  function findBookCoachMove(moves) {
+    // Check if current move sequence matches a prefix of ANY verified variant in the current moon!
+    const m = getMoon();
+    for (const L of m.lessons) {
+      for (const v of L.variants) {
+        if (moves.length < v.moves.length) {
+          let match = true;
+          for (let i = 0; i < moves.length; i++) {
+            if (v.moves[i] !== moves[i]) { match = false; break; }
+          }
+          if (match) {
+            return {
+              coord: v.moves[moves.length],
+              reason: `命中【${L.title}】必胜定式！${v.notes[moves.length]}`
+            };
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  function computeCoachHint(moves) {
+    const book = findBookCoachMove(moves);
+    if (book) return book;
+    const b = buildBoard(moves);
+    const p = moves.length % 2 === 0 ? 1 : 2;
+    const best = pickAIMove(b, p, 'hard');
+    if (!best) return null;
+    const [r, c] = best;
+    const coord = toCoord(r, c);
+    b[r][c] = p;
+    const cl = classifyLastMove(b, r, c, p);
+    b[r][c] = 0;
+    const opS = evalCellForPlayer(b, r, c, 3 - p);
+    let reason = `推荐落子 ${coord}：`;
+    if (cl.label) reason += `直接走出【${cl.label}】抢占制胜先手！`;
+    else if (opS >= 90000) reason += `先手封锁白棋致命威胁点，同时保持己方连络。`;
+    else if (opS >= 6000) reason += `兼顾防守白棋活三/冲四与己方扩张。`;
+    else reason += `加强中腹双活二连络，为下一步活三/双活三蓄力！`;
+    return { coord, reason };
+  }
+
+  // =========================================================================
+  // STATE & DOM
+  // =========================================================================
+  let moonIdx = 0;
+  let mode = 'study'; // 'study' | 'quiz' | 'free'
+  let lessonIdx = 0;
+  let variantIdx = 0;
+  let step = 3;
+  let playTimer = null;
+
+  let quizStep = 4;
+  let quizShowHint = false;
+  const STORAGE_KEY = 'gomoku_siyue_solved_v1';
+  const STATS_KEY = 'gomoku_siyue_battle_v1';
+  let quizSolved = new Set();
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    if (Array.isArray(saved)) saved.forEach(id => quizSolved.add(id));
+  } catch (e) {}
+  function saveQuizSolved() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...quizSolved])); } catch (e) {}
+  }
+  let battleStats = { streak: 0, moons: { huayue:{w:0,l:0}, puyue:{w:0,l:0}, yuyue:{w:0,l:0}, yunyue:{w:0,l:0} } };
+  try {
+    const bs = JSON.parse(localStorage.getItem(STATS_KEY) || 'null');
+    if (bs && bs.moons) battleStats = bs;
+  } catch (e) {}
+  function saveBattleStats() {
+    try { localStorage.setItem(STATS_KEY, JSON.stringify(battleStats)); } catch (e) {}
+  }
+
+  let quizFeedback = '';
+  let quizWaitAI = false;
+
+  let freeMoves = [...MOONS[0].opening];
+  let freeWinner = 0;
+  let aiDiff = 'normal';
+  let freeHint = null; // { coord, reason }
+  let hoverCell = null;
+
+  const canvas = document.getElementById('board');
+  const ctx = canvas.getContext('2d');
+  const moonBarEl = document.getElementById('moon-bar');
+  const tabStudy = document.getElementById('tab-study');
+  const tabQuiz = document.getElementById('tab-quiz');
+  const tabFree = document.getElementById('tab-free');
+  const chkNumbers = document.getElementById('chk-numbers');
+  const chkThreats = document.getElementById('chk-threats');
+  const chkLive2 = document.getElementById('chk-live2');
+  const chkAI = document.getElementById('chk-ai');
+  const boardStatusEl = document.getElementById('board-status');
+  const threatBadgeEl = document.getElementById('threat-badge');
+  const stepCounterEl = document.getElementById('step-counter');
+  const lessonListEl = document.getElementById('lesson-list');
+  const commentTitleEl = document.getElementById('comment-title');
+  const commentBodyEl = document.getElementById('comment-body');
+  const moveTagEl = document.getElementById('move-tag');
+  const altBranchBox = document.getElementById('alt-branch-box');
+  const altBranchBtns = document.getElementById('alt-branch-btns');
+  const moveChipsEl = document.getElementById('move-chips');
+  const studyControls = document.getElementById('study-controls');
+  const quizControls = document.getElementById('quiz-controls');
+  const freeControls = document.getElementById('free-controls');
+  const battleStatsCard = document.getElementById('battle-stats-card');
+  const battleStatsGrid = document.getElementById('battle-stats-grid');
+  const streakBadgeEl = document.getElementById('streak-badge');
+  const lessonPickerCard = document.getElementById('lesson-picker-card');
+  const pickerTitle = document.getElementById('picker-title');
+  const quizProgressEl = document.getElementById('quiz-progress');
+  const btnQuizNext = document.getElementById('btn-quiz-next');
+  const btnPlay = document.getElementById('btn-play');
+  const cheatTitleEl = document.getElementById('cheat-title');
+  const cheatContentEl = document.getElementById('cheat-content');
+  const w4BarEl = document.getElementById('w4-bar');
+
+  const getMoon = () => MOONS[moonIdx];
+  const getLesson = () => getMoon().lessons[lessonIdx];
+  const getVariant = () => getLesson().variants[variantIdx] || getLesson().variants[0];
+  const totalLessonsCount = MOONS.reduce((acc, m) => acc + m.lessons.length, 0);
+
+  function getActiveMoves() {
+    if (mode === 'study') return getVariant().moves.slice(0, step);
+    if (mode === 'quiz') return getVariant().moves.slice(0, quizStep);
+    return freeMoves;
+  }
+
+  function buildBoard(moves) {
+    const b = Array.from({ length: N }, () => new Array(N).fill(0));
+    moves.forEach((s, i) => {
+      const [r, c] = fromCoord(s);
+      b[r][c] = i % 2 === 0 ? 1 : 2;
+    });
+    return b;
+  }
+
+  // =========================================================================
+  // CANVAS RENDERING
+  // =========================================================================
+  let boardPx = 560, pad = 34, cell = 35;
+
+  function resizeCanvas() {
+    const avail = Math.min(canvas.parentElement.clientWidth, 580);
+    boardPx = Math.max(300, Math.floor(avail));
+    pad = Math.round(boardPx * 0.068);
+    cell = (boardPx - pad * 2) / (N - 1);
+    const dpr = window.devicePixelRatio || 1;
+    canvas.style.width = boardPx + 'px';
+    canvas.style.height = boardPx + 'px';
+    canvas.width = Math.round(boardPx * dpr);
+    canvas.height = Math.round(boardPx * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawBoard();
+  }
+
+  function coordToXY(r, c) {
+    return [pad + c * cell, pad + (N - 1 - r) * cell];
+  }
+  function xyToCoord(x, y) {
+    const c = Math.round((x - pad) / cell);
+    const r = N - 1 - Math.round((y - pad) / cell);
+    if (r < 0 || r >= N || c < 0 || c >= N) return null;
+    const [gx, gy] = coordToXY(r, c);
+    return Math.hypot(x - gx, y - gy) <= cell * 0.46 ? [r, c] : null;
+  }
+
+  function drawBoard() {
+    const isLight = document.documentElement.classList.contains('light');
+    const moves = getActiveMoves();
+    const board = buildBoard(moves);
+
+    const woodGrad = ctx.createLinearGradient(0, 0, boardPx, boardPx);
+    if (isLight) {
+      woodGrad.addColorStop(0, '#f2d69f');
+      woodGrad.addColorStop(0.5, '#e6c27e');
+      woodGrad.addColorStop(1, '#d9b168');
+    } else {
+      woodGrad.addColorStop(0, '#caa76c');
+      woodGrad.addColorStop(0.5, '#b99358');
+      woodGrad.addColorStop(1, '#a57f46');
+    }
+    ctx.fillStyle = woodGrad;
+    ctx.fillRect(0, 0, boardPx, boardPx);
+
+    ctx.strokeStyle = isLight ? 'rgba(110,72,24,0.45)' : 'rgba(60,38,12,0.65)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, boardPx - 2, boardPx - 2);
+
+    ctx.strokeStyle = isLight ? 'rgba(85,55,18,0.72)' : 'rgba(42,26,8,0.78)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < N; i++) {
+      const p = pad + i * cell;
+      ctx.beginPath(); ctx.moveTo(pad, p); ctx.lineTo(pad + (N - 1) * cell, p); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(p, pad); ctx.lineTo(p, pad + (N - 1) * cell); ctx.stroke();
+    }
+
+    const stars = [[7,7],[3,3],[3,11],[11,3],[11,11]];
+    ctx.fillStyle = isLight ? '#4a2f0d' : '#261706';
+    for (const [sr, sc] of stars) {
+      const [sx, sy] = coordToXY(sr, sc);
+      ctx.beginPath(); ctx.arc(sx, sy, sr === 7 && sc === 7 ? 3.8 : 2.8, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.fillStyle = isLight ? 'rgba(72,46,14,0.85)' : 'rgba(34,20,6,0.88)';
+    ctx.font = `600 ${Math.max(10, Math.round(cell * 0.34))}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < N; i++) {
+      const [x] = coordToXY(0, i);
+      ctx.fillText(COLS[i], x, boardPx - pad * 0.42);
+      ctx.fillText(COLS[i], x, pad * 0.42);
+      const [, y] = coordToXY(i, 0);
+      ctx.fillText(String(i + 1), pad * 0.42, y);
+      ctx.fillText(String(i + 1), boardPx - pad * 0.42, y);
+    }
+
+    if (chkThreats.checked || chkLive2.checked) {
+      const patterns = analyzeBoardPatterns(board);
+      const order = { LIVE2: 0, LIVE3: 1, FOUR: 2, WIN: 3 };
+      patterns.sort((a, b) => order[a.type] - order[b.type]);
+      for (const pat of patterns) {
+        if (pat.type === 'LIVE2' && !chkLive2.checked) continue;
+        if (pat.type !== 'LIVE2' && !chkThreats.checked) continue;
+        if (pat.type === 'LIVE2' && pat.player === 2 && mode !== 'free') continue;
+        const [x1, y1] = coordToXY(pat.pts[0][0], pat.pts[0][1]);
+        const [x2, y2] = coordToXY(pat.pts[pat.pts.length - 1][0], pat.pts[pat.pts.length - 1][1]);
+        ctx.save();
+        ctx.lineCap = 'round';
+        if (pat.type === 'LIVE2') {
+          ctx.strokeStyle = pat.player === 1 ? 'rgba(6,182,212,0.58)' : 'rgba(148,163,184,0.45)';
+          ctx.lineWidth = Math.max(3, cell * 0.14);
+          ctx.setLineDash([5, 5]);
+        } else if (pat.type === 'LIVE3') {
+          ctx.strokeStyle = pat.player === 1 ? 'rgba(245,158,11,0.88)' : 'rgba(59,130,246,0.75)';
+          ctx.lineWidth = Math.max(6, cell * 0.28);
+        } else if (pat.type === 'FOUR') {
+          ctx.strokeStyle = 'rgba(244,63,94,0.9)';
+          ctx.lineWidth = Math.max(8, cell * 0.34);
+        } else if (pat.type === 'WIN') {
+          ctx.strokeStyle = 'rgba(239,68,68,0.96)';
+          ctx.lineWidth = Math.max(10, cell * 0.42);
+        }
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    const rad = cell * 0.43;
+    moves.forEach((s, idx) => {
+      const [r, c] = fromCoord(s);
+      const [x, y] = coordToXY(r, c);
+      const isBlack = idx % 2 === 0;
+      const isLast = idx === moves.length - 1;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.42)';
+      ctx.shadowBlur = 4; ctx.shadowOffsetX = 1.5; ctx.shadowOffsetY = 2;
+      const grad = ctx.createRadialGradient(x - rad * 0.32, y - rad * 0.32, rad * 0.1, x, y, rad);
+      if (isBlack) {
+        grad.addColorStop(0, '#555b66'); grad.addColorStop(0.35, '#1e2126'); grad.addColorStop(1, '#08090b');
+      } else {
+        grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.65, '#eceff3'); grad.addColorStop(1, '#bfc6d0');
+      }
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      if (!isBlack) {
+        ctx.strokeStyle = 'rgba(100,116,139,0.45)'; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.stroke();
+      }
+      if (isLast) {
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(x, y, rad + 1.5, 0, Math.PI * 2); ctx.stroke();
+      }
+      if (chkNumbers.checked) {
+        ctx.fillStyle = isBlack ? (isLast ? '#fde047' : '#f8fafc') : (isLast ? '#dc2626' : '#0f172a');
+        ctx.font = `700 ${Math.max(9, Math.round(cell * 0.36))}px ui-sans-serif, system-ui, sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(idx + 1), x, y + 0.5);
+      }
+    });
+
+    // Hint star
+    let hintCoord = null;
+    if (mode === 'study') {
+      const v = getVariant();
+      if (step < v.moves.length && step % 2 === 0) hintCoord = fromCoord(v.moves[step]);
+    } else if (mode === 'quiz' && quizShowHint) {
+      const v = getVariant();
+      if (quizStep < v.moves.length && quizStep % 2 === 0) hintCoord = fromCoord(v.moves[quizStep]);
+    } else if (mode === 'free' && freeHint && !freeWinner) {
+      hintCoord = fromCoord(freeHint.coord);
+    }
+    if (hintCoord) {
+      const [hx, hy] = coordToXY(hintCoord[0], hintCoord[1]);
+      ctx.save();
+      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(hx, hy, rad * 0.72, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(16,185,129,0.22)'; ctx.fill();
+      ctx.fillStyle = '#065f46';
+      ctx.font = `700 ${Math.max(10, Math.round(cell * 0.32))}px ui-sans-serif, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('★', hx, hy + 0.5);
+      ctx.restore();
+    }
+
+    if (hoverCell && (mode === 'quiz' || mode === 'free')) {
+      const [hr, hc] = hoverCell;
+      if (board[hr][hc] === 0 && !(mode === 'free' && freeWinner)) {
+        const canPlace = mode === 'free' || (mode === 'quiz' && !quizWaitAI && quizStep < getVariant().moves.length && quizStep % 2 === 0);
+        if (canPlace) {
+          const [hx, hy] = coordToXY(hr, hc);
+          const nextIsBlack = moves.length % 2 === 0;
+          ctx.save();
+          ctx.fillStyle = nextIsBlack ? 'rgba(15,23,42,0.35)' : 'rgba(255,255,255,0.55)';
+          ctx.strokeStyle = nextIsBlack ? 'rgba(15,23,42,0.7)' : 'rgba(71,85,105,0.7)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(hx, hy, rad * 0.88, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+  }
+
+  // =========================================================================
+  // UI RENDERERS
+  // =========================================================================
+  function renderMoonBar() {
+    moonBarEl.innerHTML = '';
+    MOONS.forEach((m, idx) => {
+      const solvedInMoon = m.lessons.filter(l => quizSolved.has(l.id)).length;
+      const btn = document.createElement('button');
+      btn.className = `moon-card ${idx === moonIdx ? 'active' : ''}`;
+      btn.innerHTML = `
+        <div class="moon-head">
+          <div class="moon-name"><span>${m.icon}</span><span>${m.name}</span><span style="font-size:11px;font-weight:500;color:var(--muted)">(${m.code})</span></div>
+          <span class="moon-coord mono">${m.opening.join(' · ')}</span>
+        </div>
+        <div class="moon-desc">${m.tagline}</div>
+        ${solvedInMoon > 0 ? `<div style="margin-top:5px"><span class="badge badge-win">闯关进度 ${solvedInMoon}/${m.lessons.length}</span></div>` : ''}
+      `;
+      btn.addEventListener('click', () => selectMoon(idx));
+      moonBarEl.appendChild(btn);
+    });
+  }
+
+  function renderLessonList() {
+    lessonListEl.innerHTML = '';
+    const m = getMoon();
+    m.lessons.forEach((L, idx) => {
+      const active = idx === lessonIdx;
+      const solved = quizSolved.has(L.id);
+      const btn = document.createElement('button');
+      btn.className = `lesson-item ${active ? 'active' : ''}`;
+      btn.innerHTML = `
+        <div class="lesson-top">
+          <span class="lesson-title">${L.title}</span>
+          <span class="badge ${solved ? 'badge-win' : 'badge-neutral'} mono">${solved ? '✓ 已通关' : L.badge}</span>
+        </div>
+        <div class="lesson-sub">${L.tag}</div>
+      `;
+      btn.addEventListener('click', () => {
+        stopAutoPlay();
+        lessonIdx = idx;
+        variantIdx = 0;
+        if (mode === 'study') step = 3;
+        else if (mode === 'quiz') startQuizForCurrent();
+        updateUI();
+      });
+      lessonListEl.appendChild(btn);
+    });
+  }
+
+  function renderBattleStats() {
+    streakBadgeEl.textContent = `当前连胜 ${battleStats.streak}`;
+    battleStatsGrid.innerHTML = '';
+    MOONS.forEach((m, idx) => {
+      const st = battleStats.moons[m.id] || { w: 0, l: 0 };
+      const tot = st.w + st.l;
+      const rate = tot ? Math.round((st.w / tot) * 100) + '%' : '--';
+      const card = document.createElement('button');
+      card.className = `lesson-item ${idx === moonIdx ? 'active' : ''}`;
+      card.style.padding = '8px 10px';
+      card.innerHTML = `
+        <div class="lesson-top">
+          <span class="lesson-title">${m.icon} ${m.name}</span>
+          <span class="badge ${st.w > 0 ? 'badge-win' : 'badge-neutral'} mono">${st.w}胜 ${st.l}负</span>
+        </div>
+        <div class="lesson-sub">胜率 ${rate} · 点击直接开练</div>
+      `;
+      card.addEventListener('click', () => selectMoon(idx));
+      battleStatsGrid.appendChild(card);
+    });
+  }
+
+  function recordBattleResult(winner) {
+    if (!chkAI.checked) return;
+    const mid = getMoon().id;
+    if (!battleStats.moons[mid]) battleStats.moons[mid] = { w: 0, l: 0 };
+    if (winner === 1) {
+      battleStats.moons[mid].w++;
+      battleStats.streak++;
+    } else if (winner === 2) {
+      battleStats.moons[mid].l++;
+      battleStats.streak = 0;
+    }
+    saveBattleStats();
+  }
+
+  function renderW4Bar() {
+    const m = getMoon();
+    w4BarEl.innerHTML = `<span style="color:var(--muted)">指定${m.name}白4开练：</span>`;
+    m.w4Presets.forEach(p => {
+      const b = document.createElement('button');
+      b.className = 'btn btn-sm mono';
+      b.textContent = p.label;
+      b.addEventListener('click', () => {
+        freeMoves = [...m.opening, p.move];
+        freeWinner = 0;
+        freeHint = null;
+        updateUI();
+      });
+      w4BarEl.appendChild(b);
+    });
+  }
+
+  function updateUI() {
+    renderMoonBar();
+    const m = getMoon();
+    cheatTitleEl.textContent = `⚡ ${m.name}无禁手必胜 · 30秒图形速记`;
+    cheatContentEl.innerHTML = m.cheatHtml;
+
+    tabStudy.classList.toggle('active', mode === 'study');
+    tabQuiz.classList.toggle('active', mode === 'quiz');
+    tabFree.classList.toggle('active', mode === 'free');
+
+    studyControls.classList.toggle('hidden', mode !== 'study');
+    quizControls.classList.toggle('hidden', mode !== 'quiz');
+    freeControls.classList.toggle('hidden', mode !== 'free');
+    battleStatsCard.classList.toggle('hidden', mode !== 'free');
+    lessonPickerCard.classList.toggle('hidden', mode === 'free');
+
+    renderLessonList();
+    renderW4Bar();
+    if (mode === 'free') renderBattleStats();
+
+    const moves = getActiveMoves();
+    const board = buildBoard(moves);
+    let lastThreat = { code: 'NONE', label: '' };
+    if (moves.length > 0) {
+      const [lr, lc] = fromCoord(moves[moves.length - 1]);
+      lastThreat = classifyLastMove(board, lr, lc, (moves.length - 1) % 2 === 0 ? 1 : 2);
+    }
+
+    if (mode === 'study') {
+      pickerTitle.textContent = `${m.icon} ${m.name}必胜定式库（${m.lessons.length}套）`;
+      const L = getLesson();
+      const v = getVariant();
+      stepCounterEl.textContent = `${step} / ${v.moves.length}`;
+      boardStatusEl.textContent = L.title;
+
+      if (lastThreat.label) {
+        const cls = ['DOUBLE3','LIVE4','DOUBLE4','FOUR_THREE','WIN'].includes(lastThreat.code) ? 'badge-win' : 'badge-warn';
+        threatBadgeEl.innerHTML = `<span class="badge ${cls}">${lastThreat.label}</span>`;
+      } else {
+        threatBadgeEl.textContent = step <= 3 ? `${m.name}开局定型` : '布局构型中';
+      }
+
+      commentTitleEl.textContent = step === 0 ? L.title : (step === v.moves.length ? `🏆 ${lastThreat.label || '黑棋必胜！'}` : `步骤精讲 · ${L.badge}`);
+      moveTagEl.textContent = step === 0 ? '空盘' : `第 ${step} 手 · ${(step % 2 === 1 ? '黑 ' : '白 ') + v.moves[step - 1]}`;
+      commentBodyEl.textContent = step === 0 ? L.summary : v.notes[step - 1];
+
+      if (L.variants.length > 1) {
+        altBranchBox.classList.remove('hidden');
+        altBranchBtns.innerHTML = '';
+        L.variants.forEach((vr, vi) => {
+          const b = document.createElement('button');
+          b.className = `btn btn-sm ${vi === variantIdx ? 'btn-primary' : ''}`;
+          b.textContent = vr.label;
+          b.addEventListener('click', () => {
+            stopAutoPlay();
+            variantIdx = vi;
+            step = Math.min(step, vr.moves.length);
+            updateUI();
+          });
+          altBranchBtns.appendChild(b);
+        });
+      } else {
+        altBranchBox.classList.add('hidden');
+      }
+
+      moveChipsEl.innerHTML = '';
+      v.moves.forEach((mv, i) => {
+        const chip = document.createElement('button');
+        const cls = (i + 1 === step) ? 'current' : (i + 1 > step ? 'future' : '');
+        chip.className = `chip mono ${cls}`;
+        chip.textContent = `${i + 1}.${i % 2 === 0 ? '●' : '○'}${mv}`;
+        chip.addEventListener('click', () => { stopAutoPlay(); step = i + 1; updateUI(); });
+        moveChipsEl.appendChild(chip);
+      });
+
+    } else if (mode === 'quiz') {
+      pickerTitle.textContent = `🎯 ${m.name}实战闯关（你执黑破防）`;
+      const L = getLesson();
+      const v = getVariant();
+      const finished = quizStep >= v.moves.length;
+      quizProgressEl.textContent = `总通关 ${quizSolved.size} / ${totalLessonsCount}`;
+      btnQuizNext.classList.toggle('hidden', !finished);
+
+      boardStatusEl.textContent = finished ? `🎉 通关：${L.title}` : `实战闯关：请走出黑第 ${quizStep + 1} 手！`;
+      moveTagEl.textContent = finished ? `${v.moves.length} 手绝杀` : `轮到黑棋 · 第 ${quizStep + 1} 手`;
+      commentTitleEl.textContent = finished ? '🏆 漂亮！完成无禁手绝杀！' : `考题：${L.title}`;
+      commentBodyEl.textContent = quizFeedback || (finished
+        ? v.notes[v.moves.length - 1]
+        : `当前为 ${m.name} ${L.badge} 局面。请点击棋盘走出黑第 ${quizStep + 1} 手必胜着法！卡壳时可点「💡 提示黑棋正解」。`);
+
+      threatBadgeEl.innerHTML = finished
+        ? `<span class="badge badge-win">双活三绝杀 · 已通关！</span>`
+        : (quizWaitAI ? '白棋应手中...' : `等待黑第 ${quizStep + 1} 手`);
+      altBranchBox.classList.add('hidden');
+
+      moveChipsEl.innerHTML = '';
+      v.moves.slice(0, quizStep).forEach((mv, i) => {
+        const s = document.createElement('span');
+        s.className = 'chip mono';
+        s.textContent = `${i + 1}.${i % 2 === 0 ? '●' : '○'}${mv}`;
+        moveChipsEl.appendChild(s);
+      });
+
+    } else {
+      altBranchBox.classList.add('hidden');
+      const nextIsBlack = freeMoves.length % 2 === 0;
+      if (freeWinner) {
+        boardStatusEl.textContent = freeWinner === 1 ? `🏆 黑棋${m.name}五连胜！` : '⚪ 白棋五连胜！';
+        threatBadgeEl.innerHTML = `<span class="badge ${freeWinner === 1 ? 'badge-win' : 'badge-err'}">${freeWinner === 1 ? '黑胜' : '白胜'}</span>`;
+      } else {
+        boardStatusEl.textContent = chkAI.checked
+          ? `${m.name} AI 陪练：你执黑 vs AI 执白（${nextIsBlack ? '轮到你落子' : 'AI 思考中...'}）`
+          : `${m.name}自由摆子（轮到${nextIsBlack ? '黑棋' : '白棋'}）`;
+        threatBadgeEl.innerHTML = lastThreat.label
+          ? `<span class="badge ${['DOUBLE3','LIVE4','DOUBLE4','FOUR_THREE'].includes(lastThreat.code) ? 'badge-win' : 'badge-warn'}">${lastThreat.label}</span>`
+          : `当前第 ${freeMoves.length} 手`;
+      }
+      const diffName = aiDiff === 'easy' ? '新手AI' : (aiDiff === 'hard' ? '大师AI' : '进阶AI');
+      commentTitleEl.textContent = chkAI.checked ? `⚔️ ${m.name}人机对战（vs ${diffName}）` : `🧪 ${m.name}自由推演`;
+      moveTagEl.textContent = `已下 ${freeMoves.length} 手`;
+      commentBodyEl.textContent = freeWinner
+        ? (freeWinner === 1
+          ? `🎉 胜利！你成功用【${m.name}】击败了 ${diffName}！点「↺ 再来一局」或「🎲 随机抽考四月」继续连胜！`
+          : `白棋连五了！记得在进攻前盯紧白棋的活三与冲四反击，可以点「↩ 悔棋」复盘或点「💡 军师提示」看最佳应对！`)
+        : (freeHint
+          ? `💡 军师建议：${freeHint.reason}`
+          : `你执黑棋（无禁手，双活三/双四/长连均有效）对战 ${diffName}。可随时点上方切换四大名月、点「🎲 随机抽考四月」盲测，或点下方指定白 4 针对练习！`);
+
+      moveChipsEl.innerHTML = '';
+      freeMoves.forEach((mv, i) => {
+        const s = document.createElement('span');
+        s.className = 'chip mono';
+        s.textContent = `${i + 1}.${i % 2 === 0 ? '●' : '○'}${mv}`;
+        moveChipsEl.appendChild(s);
+      });
+    }
+
+    drawBoard();
+  }
+
+  // =========================================================================
+  // CONTROLS & INTERACTION
+  // =========================================================================
+  function stopAutoPlay() {
+    if (playTimer) {
+      clearInterval(playTimer);
+      playTimer = null;
+      btnPlay.textContent = '▶ 自动演示';
+    }
+  }
+
+  function startQuizForCurrent() {
+    variantIdx = 0;
+    quizStep = 4;
+    quizShowHint = false;
+    quizWaitAI = false;
+    quizFeedback = '';
+  }
+
+  function triggerAIWhiteIfNeeded() {
+    if (mode !== 'free' || !chkAI.checked || freeWinner || freeMoves.length % 2 !== 1) return;
+    setTimeout(() => {
+      if (mode !== 'free' || !chkAI.checked || freeWinner || freeMoves.length % 2 !== 1) return;
+      const m = getMoon();
+      const b2 = buildBoard(freeMoves);
+      let mvStr = null;
+      if (freeMoves.length === 3 && freeMoves.join(',') === m.opening.join(',')) {
+        // Hard AI prefers top strong defenses; Easy/Normal sample all presets
+        const pool = aiDiff === 'hard' ? m.w4Presets.slice(0, Math.min(3, m.w4Presets.length)).map(x => x.move) : m.w4Presets.map(x => x.move);
+        mvStr = pool[Math.floor(Math.random() * pool.length)];
+      } else {
+        const ai = pickAIMove(b2, 2, aiDiff);
+        if (!ai) return;
+        mvStr = toCoord(ai[0], ai[1]);
+      }
+      const [ar, ac] = fromCoord(mvStr);
+      freeMoves.push(mvStr);
+      freeHint = null;
+      b2[ar][ac] = 2;
+      if (classifyLastMove(b2, ar, ac, 2).code === 'WIN') {
+        freeWinner = 2;
+        recordBattleResult(2);
+      }
+      updateUI();
+    }, 260);
+  }
+
+  function selectMoon(idx) {
+    stopAutoPlay();
+    moonIdx = idx;
+    lessonIdx = 0;
+    variantIdx = 0;
+    step = 3;
+    freeMoves = [...MOONS[idx].opening];
+    freeWinner = 0;
+    freeHint = null;
+    if (mode === 'quiz') startQuizForCurrent();
+    updateUI();
+    if (mode === 'free') triggerAIWhiteIfNeeded();
+  }
+
+  function switchMode(newMode) {
+    stopAutoPlay();
+    mode = newMode;
+    if (mode === 'quiz') startQuizForCurrent();
+    if (mode === 'free') {
+      if (freeMoves.length === 0) freeMoves = [...getMoon().opening];
+      updateUI();
+      triggerAIWhiteIfNeeded();
+      return;
+    }
+    updateUI();
+  }
+
+  tabStudy.addEventListener('click', () => switchMode('study'));
+  tabQuiz.addEventListener('click', () => switchMode('quiz'));
+  tabFree.addEventListener('click', () => switchMode('free'));
+
+  document.getElementById('btn-first').addEventListener('click', () => { stopAutoPlay(); step = 3; updateUI(); });
+  document.getElementById('btn-prev').addEventListener('click', () => { stopAutoPlay(); step = Math.max(0, step - 1); updateUI(); });
+  document.getElementById('btn-next').addEventListener('click', () => {
+    stopAutoPlay();
+    step = Math.min(getVariant().moves.length, step + 1);
+    updateUI();
+  });
+  document.getElementById('btn-last').addEventListener('click', () => {
+    stopAutoPlay();
+    step = getVariant().moves.length;
+    updateUI();
+  });
+  btnPlay.addEventListener('click', () => {
+    if (playTimer) { stopAutoPlay(); return; }
+    const maxS = getVariant().moves.length;
+    if (step >= maxS) step = 0;
+    btnPlay.textContent = '⏸ 暂停';
+    playTimer = setInterval(() => {
+      if (step < maxS) { step++; updateUI(); }
+      else stopAutoPlay();
+    }, 1150);
+  });
+
+  document.getElementById('btn-quiz-hint').addEventListener('click', () => {
+    quizShowHint = true;
+    const v = getVariant();
+    if (quizStep < v.moves.length) {
+      quizFeedback = `💡 提示：试试绿色星标点 ${v.moves[quizStep]}！${v.notes[quizStep]}`;
+    }
+    updateUI();
+  });
+  document.getElementById('btn-quiz-retry').addEventListener('click', () => { startQuizForCurrent(); updateUI(); });
+  btnQuizNext.addEventListener('click', () => {
+    if (lessonIdx + 1 < getMoon().lessons.length) {
+      lessonIdx++;
+    } else {
+      moonIdx = (moonIdx + 1) % MOONS.length;
+      lessonIdx = 0;
+    }
+    startQuizForCurrent();
+    updateUI();
+  });
+
+  document.getElementById('btn-free-reset').addEventListener('click', () => {
+    freeMoves = [...getMoon().opening];
+    freeWinner = 0;
+    freeHint = null;
+    updateUI();
+    triggerAIWhiteIfNeeded();
+  });
+  document.getElementById('btn-free-random').addEventListener('click', () => {
+    // Pick a random moon (preferring a different one if possible) and start vs AI
+    const nextIdx = Math.floor(Math.random() * MOONS.length);
+    moonIdx = nextIdx;
+    lessonIdx = 0;
+    variantIdx = 0;
+    chkAI.checked = true;
+    freeMoves = [...MOONS[nextIdx].opening];
+    freeWinner = 0;
+    freeHint = null;
+    updateUI();
+    triggerAIWhiteIfNeeded();
+  });
+  document.getElementById('btn-free-hint').addEventListener('click', () => {
+    if (freeWinner) return;
+    freeHint = computeCoachHint(freeMoves);
+    updateUI();
+  });
+  document.getElementById('btn-free-empty').addEventListener('click', () => {
+    freeMoves = []; freeWinner = 0; freeHint = null; updateUI();
+  });
+  document.getElementById('btn-free-undo').addEventListener('click', () => {
+    if (freeMoves.length === 0) return;
+    freeWinner = 0;
+    freeHint = null;
+    if (chkAI.checked && freeMoves.length % 2 === 0 && freeMoves.length >= 2) {
+      freeMoves.pop(); freeMoves.pop();
+    } else {
+      freeMoves.pop();
+    }
+    updateUI();
+  });
+  document.querySelectorAll('.diff-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      aiDiff = btn.dataset.diff;
+      document.querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('active', b === btn));
+      updateUI();
+    });
+  });
+  document.getElementById('btn-reset-stats').addEventListener('click', () => {
+    battleStats = { streak: 0, moons: { huayue:{w:0,l:0}, puyue:{w:0,l:0}, yuyue:{w:0,l:0}, yunyue:{w:0,l:0} } };
+    saveBattleStats();
+    updateUI();
+  });
+
+  [chkNumbers, chkThreats, chkLive2].forEach(el => el.addEventListener('change', () => updateUI()));
+  chkAI.addEventListener('change', () => { updateUI(); triggerAIWhiteIfNeeded(); });
+
+  const btnTheme = document.getElementById('btn-theme');
+  btnTheme.addEventListener('click', () => {
+    document.documentElement.classList.toggle('light');
+    btnTheme.textContent = document.documentElement.classList.contains('light') ? '🌙 深色' : '☀️ 浅色';
+    drawBoard();
+  });
+
+  canvas.addEventListener('mousemove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const hit = xyToCoord(e.clientX - rect.left, e.clientY - rect.top);
+    const changed = (hit === null) !== (hoverCell === null) || (hit && hoverCell && (hit[0] !== hoverCell[0] || hit[1] !== hoverCell[1]));
+    if (changed) { hoverCell = hit; drawBoard(); }
+  });
+  canvas.addEventListener('mouseleave', () => { if (hoverCell) { hoverCell = null; drawBoard(); } });
+
+  canvas.addEventListener('click', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const hit = xyToCoord(e.clientX - rect.left, e.clientY - rect.top);
+    if (!hit) return;
+    const [r, c] = hit;
+    const coord = toCoord(r, c);
+
+    if (mode === 'study') {
+      const v = getVariant();
+      if (step < v.moves.length && v.moves[step] === coord) {
+        stopAutoPlay(); step++; updateUI();
+      }
+      return;
+    }
+
+    if (mode === 'quiz') {
+      if (quizWaitAI) return;
+      const L = getLesson(), v = getVariant();
+      if (quizStep >= v.moves.length || quizStep % 2 !== 0) return;
+      if (buildBoard(v.moves.slice(0, quizStep))[r][c] !== 0) return;
+      if (coord === v.moves[quizStep]) {
+        quizShowHint = false;
+        quizStep++;
+        quizFeedback = `✅ 精准！黑第 ${quizStep} 手 ${coord}：${v.notes[quizStep - 1]}`;
+        if (quizStep >= v.moves.length) {
+          quizSolved.add(L.id);
+          saveQuizSolved();
+          updateUI();
+        } else {
+          quizWaitAI = true;
+          updateUI();
+          setTimeout(() => {
+            if (mode === 'quiz' && quizStep < v.moves.length && quizStep % 2 === 1) {
+              quizStep++;
+              quizFeedback = `白第 ${quizStep} 手应于 ${v.moves[quizStep - 1]}（${v.notes[quizStep - 1]}）—— 请继续走出黑第 ${quizStep + 1} 手！`;
+              quizWaitAI = false;
+              updateUI();
+            }
+          }, 420);
+        }
+      } else {
+        quizFeedback = `❌ 你走了 ${coord}，偏离了本关必胜定式。点「💡 提示黑棋正解」可看绿星落点！`;
+        updateUI();
+      }
+      return;
+    }
+
+    if (mode === 'free') {
+      if (freeWinner) return;
+      const b = buildBoard(freeMoves);
+      if (b[r][c] !== 0) return;
+      const p = freeMoves.length % 2 === 0 ? 1 : 2;
+      if (chkAI.checked && p === 2) return;
+      freeMoves.push(coord);
+      freeHint = null;
+      b[r][c] = p;
+      if (classifyLastMove(b, r, c, p).code === 'WIN') {
+        freeWinner = p;
+        recordBattleResult(p);
+        updateUI();
+        return;
+      }
+      updateUI();
+      triggerAIWhiteIfNeeded();
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (mode !== 'study') return;
+    if (e.key === 'ArrowRight') { stopAutoPlay(); step = Math.min(getVariant().moves.length, step + 1); updateUI(); }
+    else if (e.key === 'ArrowLeft') { stopAutoPlay(); step = Math.max(0, step - 1); updateUI(); }
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+  updateUI();
+})();
+</script>
+</body>
+</html>
